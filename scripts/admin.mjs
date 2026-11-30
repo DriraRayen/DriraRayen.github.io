@@ -8,9 +8,10 @@ const contentDir = path.join(root, "src", "content");
 const assetDirs = {
   certificates: path.join(root, "src", "assets", "certificates"),
   gallery: path.join(root, "src", "assets", "gallery"),
+  projects: path.join(root, "src", "assets", "projects"),
 };
 const datasets = ["skills", "certificates", "projects", "timeline", "education", "internships"];
-const projectIcons = new Set(["Filter", "ShoppingCart", "Brain", "HeartPulse", "MessageSquare", "Lock"]);
+const projectIcons = new Set(["Brain", "CalendarDays", "CircuitBoard", "Film", "Filter", "HeartPulse", "Lock", "MessageSquare", "Network", "ShoppingCart"]);
 const timelineIcons = new Set(["Calendar", "Briefcase", "GraduationCap", "Trophy", "Users", "Palette", "Flag"]);
 
 const page = `<!doctype html>
@@ -63,6 +64,15 @@ function validateContent(dataset, value) {
     } else if (dataset === "projects") {
       requireStrings(item, ["icon", "title", "description", "year", "category"], label);
       if (!projectIcons.has(item.icon) || !Array.isArray(item.technologies) || item.technologies.some((tech) => typeof tech !== "string")) throw new Error(`${label} has an invalid icon or technologies list.`);
+      if (item.screenshots !== undefined) {
+        if (!Array.isArray(item.screenshots)) throw new Error(`${label}.screenshots must be an array.`);
+        item.screenshots.forEach((screenshot) => {
+          requireStrings(screenshot, ["image", "alt"], `${label}.screenshots`);
+          if (!/^[\w .-]+\.(jpe?g|png|webp)$/i.test(screenshot.image) || !existsSync(path.join(assetDirs.projects, screenshot.image))) {
+            throw new Error(`${label}.screenshots must reference existing project images.`);
+          }
+        });
+      }
     } else if (dataset === "timeline") {
       requireStrings(item, ["year", "title", "type", "icon", "description", "eventKey"], label);
       if (!timelineIcons.has(item.icon)) throw new Error(`${label}.icon is not supported.`);

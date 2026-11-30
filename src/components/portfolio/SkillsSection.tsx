@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Code2, Database, Cpu, Shield, Palette, Server, Brain } from "lucide-react";
+import { Code2, Database, Cpu, Shield, Palette, Server, Brain, Terminal } from "lucide-react";
 import SkillRune from "./SkillRune";
 import { skillCategories } from "@/lib/content";
 
-const skillIcons = { Languages: Code2, Frameworks: Server, Databases: Database, "Embedded Systems": Cpu, "Systems & Security": Shield, "Design Tools": Palette, "AI & Deep Learning": Brain };
+const skillIcons = { Languages: Code2, Frameworks: Server, Databases: Database, "Embedded Systems": Cpu, "Systems & Security": Shield, "Security & Networking": Shield, "Developer Tools": Terminal, "Design Tools": Palette, "AI & Deep Learning": Brain };
 
 const SkillsSection = () => {
    const [activeSkill, setActiveSkill] = useState<string | null>(null);
@@ -27,12 +27,12 @@ const SkillsSection = () => {
             </div>
 
             {/* Skills grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                {skillCategories.map((category, index) => (
                   <SkillRune
                      key={category.title}
                      {...category}
-                     icon={skillIcons[category.title as keyof typeof skillIcons]}
+                     icon={skillIcons[category.title as keyof typeof skillIcons] ?? Code2}
                      index={index}
                      isActive={activeSkill === category.title}
                      onHover={() => setActiveSkill(category.title)}

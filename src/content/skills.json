@@ -2,19 +2,19 @@
   {
     "title": "Languages",
     "rune": "Core Programming",
-    "skills": ["JS", "TS", "PHP", "C/C++", "Java", "Python"],
+    "skills": ["JavaScript", "TypeScript", "PHP", "C/C++", "Java", "Python"],
     "description": "Proficient in multiple programming languages for diverse development needs"
   },
   {
     "title": "Frameworks",
     "rune": "Web Development",
-    "skills": ["Spring Boot", "Laravel", "React.js", "Next.js", "Nest.js", "Tailwind CSS", "Bootstrap", "Android (Java)"],
-    "description": "Modern frameworks for building scalable and maintainable applications"
+    "skills": ["React", "Next.js", "Node.js", "NestJS", "FastAPI", "Spring Boot", "Laravel", "Vite", "Three.js", "Tailwind CSS", "Ant Design", "Bootstrap", "Android (Java)"],
+    "description": "Web interfaces, APIs, 3D visualizations, and native Android development"
   },
   {
     "title": "Databases",
     "rune": "Data Management",
-    "skills": ["MySQL", "Oracle Database", "MongoDB", "PostgreSQL"],
+    "skills": ["MySQL", "PostgreSQL", "SQLite", "Supabase", "MongoDB", "Oracle Database"],
     "description": "Database design and management for efficient data storage"
   },
   {
@@ -24,10 +24,16 @@
     "description": "Hardware design and embedded system development expertise"
   },
   {
-    "title": "Systems & Security",
-    "rune": "DevOps & Security",
-    "skills": ["Kali Linux", "Ubuntu", "Git", "Postman", "Docker"],
-    "description": "Security tools, version control, and API testing"
+    "title": "Security & Networking",
+    "rune": "Applied Cryptography",
+    "skills": ["Web Crypto API", "AES-GCM", "RSA-OAEP", "OAuth 2.0", "JWT", "RIPE Atlas", "Kali Linux"],
+    "description": "Browser-side cryptography, authentication, and network telemetry analysis"
+  },
+  {
+    "title": "Developer Tools",
+    "rune": "Build & Test",
+    "skills": ["Git", "Docker", "Postman", "Ubuntu", "Chrome Extensions (Manifest V3)"],
+    "description": "Version control, containerized development, API testing, and browser extension development"
   },
   {
     "title": "Design Tools",
@@ -38,7 +44,7 @@
   {
     "title": "AI & Deep Learning",
     "rune": "Intelligent Systems",
-    "skills": ["PyTorch", "TensorFlow", "NumPy", "Pandas", "Roboflow"],
-    "description": "Tools for machine learning, data analysis, and computer vision"
+    "skills": ["scikit-learn", "TF-IDF", "PyTorch", "TensorFlow", "NumPy", "Pandas", "Roboflow"],
+    "description": "Anomaly detection, content-based recommendations, data analysis, and computer vision"
   }
 ]

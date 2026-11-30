@@ -46,26 +46,22 @@ const SkillRune = ({
                   {title}
                </h3>
             </div>
-            <span className="font-garamond text-xs text-muted-foreground/70">
-               {skills.length} skills
-            </span>
          </div>
 
          <p className="mb-4 font-garamond text-sm leading-relaxed text-muted-foreground">
             {description}
          </p>
 
-         <div className="space-y-2">
+         <ul className="flex flex-wrap gap-2">
             {skills.map((skill) => (
-               <div
+               <li
                   key={skill}
-                  className="flex items-center gap-3 border-b border-elden-mist/60 pb-2 last:border-b-0 last:pb-0"
+                  className="border border-elden-gold/25 bg-elden-dark/60 px-2.5 py-1 font-garamond text-base leading-tight text-foreground"
                >
-                  <span className="h-1.5 w-1.5 shrink-0 bg-elden-gold" />
-                  <span className="font-garamond text-base text-foreground">{skill}</span>
-               </div>
+                  {skill}
+               </li>
             ))}
-         </div>
+         </ul>
       </div>
    );
 };

@@ -3,7 +3,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import LoadingScreen from "@/components/portfolio/LoadingScreen";
 import { soundEffects, SOUND_EFFECTS_ENABLED } from "@/lib/soundEffects";
 import Index from "./pages/Index";
@@ -20,6 +20,18 @@ import Internships from "./pages/Internships";
 import IEEEGallery from "./pages/IEEEGallery";
 
 const queryClient = new QueryClient();
+
+const RouteScroll = () => {
+   const { pathname, hash } = useLocation();
+
+   useEffect(() => {
+      const target = hash && document.getElementById(hash.slice(1));
+      if (target) target.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: 0, behavior: "instant" });
+   }, [pathname, hash]);
+
+   return null;
+};
 
 const App = () => {
    useEffect(() => {
@@ -49,6 +61,7 @@ const App = () => {
             <Toaster />
             <Sonner />
             <BrowserRouter>
+               <RouteScroll />
                <Routes>
                   <Route path="/" element={<Index />} />
                   <Route path="/menu" element={<Menu />} />

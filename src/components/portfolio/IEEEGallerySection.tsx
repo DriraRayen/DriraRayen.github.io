@@ -70,21 +70,34 @@ const IEEEGallerySection = () => {
             ) : (
                <div className="relative mx-auto max-w-5xl">
                   <div className="relative isolate h-[24rem] sm:h-[32rem] lg:h-[40rem]">
-                        {collageImages.map((image, imageIndex) => (
+                        {collageImages.slice(0, collagePositions.length).map((image, imageIndex) => (
                            <figure
                               key={`ieee-gallery-${imageIndex}`}
-                              className={`group absolute transform-gpu overflow-hidden border border-elden-gold/60 bg-elden-dark shadow-[0_0_22px_rgba(218,165,32,0.28)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:z-[60] hover:scale-[1.14] hover:rotate-0 hover:border-gold hover:shadow-[0_0_42px_rgba(218,165,32,0.7)] ${collagePositions[imageIndex % collagePositions.length]}`}
+                              className={`group absolute transform-gpu overflow-hidden border border-elden-gold/60 bg-elden-dark shadow-[0_0_22px_rgba(218,165,32,0.28)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:z-[60] hover:scale-[1.14] hover:rotate-0 hover:border-gold hover:shadow-[0_0_42px_rgba(218,165,32,0.7)] ${collagePositions[imageIndex]}`}
                            >
                               <img
                                  src={image}
                                  alt={`IEEE activity photo ${imageIndex + 1}`}
-                                 onError={() => setError("One or more IEEE images could not be loaded.")}
+                                 loading="lazy"
                                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-elden-dark/70 via-transparent to-transparent" />
                            </figure>
                         ))}
                   </div>
+                  {collageImages.length > collagePositions.length && (
+                     <div className="mx-auto mt-6 flex flex-wrap justify-center gap-4">
+                        {collageImages.slice(collagePositions.length).map((image, index) => (
+                           <img
+                              key={image}
+                              src={image}
+                              alt={`IEEE activity photo ${collagePositions.length + index + 1}`}
+                              loading="lazy"
+                              className="aspect-[4/3] w-48 max-w-full border border-elden-gold/60 object-cover"
+                           />
+                        ))}
+                     </div>
+                  )}
                </div>
             )}
          </div>

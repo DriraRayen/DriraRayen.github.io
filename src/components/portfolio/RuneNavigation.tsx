@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Home, User, Briefcase, Sparkles, Image, Award, Scroll, Mail, GraduationCap, Camera } from 'lucide-react';
 
@@ -6,6 +6,7 @@ const RuneNavigation = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const runePoints = [
     { path: '/', label: 'Main Menu', icon: Home, rune: '⚔' },
@@ -26,6 +27,14 @@ const RuneNavigation = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    const list = listRef.current;
+    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (list && active && list.scrollWidth > list.clientWidth) {
+      list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+    }
+  }, [location.pathname]);
+
   const navigateToPage = (path: string) => {
     navigate(path);
   };
@@ -33,7 +42,8 @@ const RuneNavigation = () => {
   const currentIndex = runePoints.findIndex(point => point.path === location.pathname);
 
   return (
-    <div
+    <nav
+      aria-label="Portfolio pages"
       className={`fixed right-8 top-1/2 -translate-y-1/2 z-40 transition-all duration-1000 max-md:left-2 max-md:right-2 max-md:top-auto max-md:bottom-1 max-md:translate-y-0 max-md:translate-x-0 max-md:rounded-lg max-md:border max-md:border-elden-gold/30 max-md:bg-elden-dark/90 max-md:px-1 max-md:backdrop-blur-md ${
         isVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-8'
       }`}
@@ -42,7 +52,7 @@ const RuneNavigation = () => {
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-full bg-gradient-to-b from-elden-mist via-elden-gold/30 to-elden-mist max-md:top-1/2 max-md:left-0 max-md:right-0 max-md:w-full max-md:h-px max-md:translate-x-0 max-md:-translate-y-1/2" />
 
       {/* Rune navigation points */}
-      <div className="relative flex flex-col gap-8 py-4 max-md:flex-row max-md:gap-4 max-md:overflow-x-auto max-md:px-2 max-md:py-3 max-md:touch-pan-x">
+      <div ref={listRef} className="relative flex flex-col gap-8 py-4 max-md:flex-row max-md:gap-4 max-md:overflow-x-auto max-md:px-2 max-md:py-3 max-md:touch-pan-x">
         {runePoints.map((point, index) => {
           const Icon = point.icon;
           const isActive = location.pathname === point.path;
@@ -55,6 +65,7 @@ const RuneNavigation = () => {
               title={point.label}
               className="group relative flex-shrink-0 max-md:flex max-md:items-center max-md:gap-1.5 max-md:rounded-full max-md:border max-md:border-elden-mist max-md:bg-card/80 max-md:px-2 max-md:py-1.5"
               aria-label={`Navigate to ${point.label}`}
+              aria-current={isActive ? "page" : undefined}
             >
               {/* Outer glow ring */}
               <div
@@ -100,11 +111,7 @@ const RuneNavigation = () => {
 
               {/* Tooltip label */}
               <div
-                className={`absolute right-full mr-4 top-1/2 -translate-y-1/2 whitespace-nowrap transition-all duration-300 pointer-events-none max-md:hidden ${
-                  isActive || isPassed
-                    ? 'opacity-100 translate-x-0'
-                    : 'opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0'
-                }`}
+                className="pointer-events-none absolute right-full top-1/2 mr-4 -translate-y-1/2 translate-x-2 whitespace-nowrap opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-md:hidden"
               >
                 <div className="relative px-4 py-2 bg-card border border-elden-gold rounded-lg shadow-gold">
                   {/* Decorative corners */}
@@ -130,7 +137,7 @@ const RuneNavigation = () => {
         })}
       </div>
 
-    </div>
+    </nav>
   );
 };
 

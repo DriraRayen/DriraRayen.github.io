@@ -6,7 +6,18 @@ import education from "@/content/education.json";
 
 export type SkillCategory = (typeof skills)[number];
 export type Certificate = (typeof certificates)[number] & { imageUrl: string };
-export type Project = (typeof projects)[number];
+type ProjectScreenshot = { image: string; alt: string };
+export type Project = {
+  icon: string;
+  title: string;
+  description: string;
+  technologies: string[];
+  year: string;
+  category: string;
+  githubLink?: string;
+  liveLink?: string;
+  screenshots?: ProjectScreenshot[];
+};
 export type TimelineEvent = (typeof timeline)[number];
 export type Education = (typeof education)[number];
 
@@ -15,8 +26,23 @@ const certificateImages = import.meta.glob<{ default: string }>(
   { eager: true }
 );
 
+const projectImages = import.meta.glob<string>(
+  "../assets/projects/*.{jpg,jpeg,png,webp}",
+  { eager: true, import: "default" }
+);
+const projectContent: Project[] = projects;
+
 export const skillCategories = skills;
-export const projectItems = projects;
+export const projectItems = projectContent.map(({ screenshots, ...project }) => ({
+  ...project,
+  screenshots: screenshots?.map(({ image, alt }) => {
+    const src = projectImages[`../assets/projects/${image}`];
+    if (!src) {
+      throw new Error(`Project screenshot not found: ${image}`);
+    }
+    return { src, alt };
+  }),
+}));
 export const timelineEvents = timeline;
 export const educationItems = education;
 

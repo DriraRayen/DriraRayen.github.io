@@ -1,6 +1,6 @@
 # Rayen Drira - Portfolio Website
 
-[![Live Site](https://img.shields.io/badge/Live-rayendrira.me-gold?style=for-the-badge)](https://rayendrira.me)
+[![Live Site](https://img.shields.io/badge/Live-GitHub%20Pages-gold?style=for-the-badge)](https://drirarayen.github.io/)
 [![React](https://img.shields.io/badge/React-18-blue?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?style=for-the-badge&logo=vite)](https://vitejs.dev/)
@@ -169,22 +169,17 @@ The portfolio draws inspiration from **Elden Ring**, featuring:
 
 ---
 
-## 🌐 Custom Domain
+## 🌐 Live Site
 
-This site is hosted on **GitHub Pages** with a custom domain:
-
--  **Domain:** [rayendrira.me](https://rayendrira.me)
--  **DNS:** Configured via CNAME file
--  **SSL:** Enforced HTTPS
+This site is hosted at [drirarayen.github.io](https://drirarayen.github.io/) on GitHub Pages.
 
 ---
 
 ## 📊 Performance
 
--  ⚡ **Lighthouse Score:** 95+ Performance
--  📦 **Bundle Size:** ~430KB JS + ~102KB CSS (gzipped)
--  🖼️ **Image Optimization:** All assets optimized for web
--  🚀 **Load Time:** < 2s on 3G networks
+-  Project captures and IEEE gallery photos load as they approach the viewport.
+-  WebP versions of the two largest IEEE photos reduce their combined size from 38 MB to 624 KB.
+-  The themed intro clears in under a second and respects reduced-motion settings.
 
 ---
 
@@ -195,7 +190,7 @@ This site is hosted on **GitHub Pages** with a custom domain:
 -  📧 Email: rayen.drira@outlook.com
 -  💼 LinkedIn: [linkedin.com/in/DriraRayen](https://linkedin.com/in/DriraRayen)
 -  🐙 GitHub: [github.com/DriraRayen](https://github.com/DriraRayen)
--  🌐 Website: [rayendrira.me](http://rayendrira.me)
+-  🌐 Website: [drirarayen.github.io](https://drirarayen.github.io/)
 
 ---
 

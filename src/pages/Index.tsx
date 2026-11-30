@@ -222,6 +222,15 @@ const Index = () => {
       return () => window.clearTimeout(timeout);
    }, [notification]);
 
+   useEffect(() => {
+      if (!mobileMenuOpen) return;
+      const closeMenu = (event: KeyboardEvent) => {
+         if (event.key === "Escape") setMobileMenuOpen(false);
+      };
+      window.addEventListener("keydown", closeMenu);
+      return () => window.removeEventListener("keydown", closeMenu);
+   }, [mobileMenuOpen]);
+
    const scrollToSection = (sectionId: string) => {
       const element = document.getElementById(sectionId);
       if (element) {
@@ -251,6 +260,8 @@ const Index = () => {
       scrollToSection(sectionId);
       if (mobileMenuOpen) setMobileMenuOpen(false);
    };
+
+   const hideProjectOverlays = activeSection === "projects" ? "max-md:hidden" : "";
 
    return (
       <div className="relative min-h-screen bg-elden-dark overflow-hidden">
@@ -300,7 +311,7 @@ const Index = () => {
             }`}
          >
             <div className="mx-auto w-full max-w-[1600px] px-5 py-5 sm:px-7 lg:px-10">
-               <div className="flex items-center justify-between md:justify-center">
+               <div className="flex items-center justify-between xl:justify-center">
                   {/* Logo/Name with subtle glow */}
                   <button
                      onClick={() => handleNavClick("hero")}
@@ -315,7 +326,7 @@ const Index = () => {
                   </button>
 
                   {/* Desktop Navigation with active indicators */}
-                  <div className="ml-12 hidden items-center gap-6 md:flex">
+                  <div className="ml-10 hidden items-center gap-5 xl:flex">
                      {sections.slice(1).map((section) => (
                         <button
                            key={section.id}
@@ -346,8 +357,10 @@ const Index = () => {
                   {/* Mobile Menu Button */}
                   <button
                      onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                     className="md:hidden p-2 text-gold hover:text-gold-light transition-colors"
+                     className="p-2 text-gold transition-colors hover:text-gold-light xl:hidden"
                      aria-label="Toggle menu"
+                     aria-expanded={mobileMenuOpen}
+                     aria-controls={mobileMenuOpen ? "portfolio-menu" : undefined}
                   >
                      <Menu className="w-6 h-6" />
                   </button>
@@ -358,12 +371,12 @@ const Index = () => {
                   <>
                      {/* Backdrop overlay */}
                      <div
-                        className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+                        className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm xl:hidden"
                         onClick={() => setMobileMenuOpen(false)}
                      />
 
                      {/* Sliding menu from right */}
-                     <div className="fixed top-0 right-0 bottom-0 w-64 bg-elden-dark/98 backdrop-blur-lg border-l border-elden-gold/30 shadow-2xl z-50 md:hidden animate-slideInRight">
+                     <div id="portfolio-menu" className="fixed inset-y-0 right-0 z-50 flex w-64 max-w-full animate-slideInRight flex-col overflow-y-auto border-l border-elden-gold/30 bg-elden-dark/98 shadow-2xl backdrop-blur-lg xl:hidden">
                         {/* Menu Header */}
                         <div className="flex items-center justify-between p-6 border-b border-elden-gold/30">
                            <span className="font-cinzel text-lg font-bold text-gold">
@@ -408,7 +421,7 @@ const Index = () => {
                         </div>
 
                         {/* Decorative bottom accent */}
-                        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-elden-gold/30">
+                        <div className="mt-auto border-t border-elden-gold/30 p-4">
                            <div className="flex items-center justify-center gap-2">
                               <div className="h-px w-12 bg-gradient-to-r from-transparent to-elden-gold/50" />
                               <span className="text-elden-gold/70 text-sm">
@@ -593,7 +606,7 @@ const Index = () => {
             {/* Secret Quests Modal */}
             {showSecretQuests && (
                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 px-4 backdrop-blur-sm">
-                  <div className="relative w-full max-w-3xl border-2 border-elden-gold/50 bg-gradient-to-b from-elden-dark-light to-elden-dark p-6 shadow-2xl shadow-elden-gold/30 sm:p-10">
+                  <div className="relative max-h-[calc(100dvh-2rem)] w-full max-w-3xl overflow-y-auto border-2 border-elden-gold/50 bg-gradient-to-b from-elden-dark-light to-elden-dark p-6 shadow-2xl shadow-elden-gold/30 sm:p-10">
                      <div className="absolute left-3 top-3 h-8 w-8 border-l-2 border-t-2 border-elden-gold/70" />
                      <div className="absolute right-3 top-3 h-8 w-8 border-r-2 border-t-2 border-elden-gold/70" />
                      <div className="mb-6 flex items-center justify-between border-b border-elden-gold/30 pb-4">
@@ -675,7 +688,7 @@ const Index = () => {
                   soundEffects.playQuestOpen();
                   setShowSecretQuests((visible) => !visible);
                }}
-               className={`relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-elden-gold/60 bg-elden-dark/90 text-gold shadow-lg shadow-elden-gold/20 transition-all hover:scale-110 hover:border-gold hover:bg-elden-gold/20 ${
+               className={`relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-elden-gold/60 bg-elden-dark/90 text-gold shadow-lg shadow-elden-gold/20 transition-all hover:scale-110 hover:border-gold hover:bg-elden-gold/20 ${hideProjectOverlays} ${
                   questNotification ? "ring-2 ring-gold shadow-[0_0_20px_rgba(218,165,32,0.6)]" : ""
                }`}
                aria-label="Open secret quests"
@@ -717,7 +730,7 @@ const Index = () => {
                soundEffects.playModalOpen();
                setShowAchievements(true);
             }}
-            className={`edge-stats-toggle group fixed right-0 top-1/2 z-40 flex h-16 w-8 -translate-y-1/2 items-center justify-center rounded-l-md border-y border-l border-elden-gold/15 bg-elden-dark/20 text-elden-gold/30 backdrop-blur-sm transition-all duration-500 hover:w-10 hover:border-elden-gold/50 hover:bg-elden-dark/90 hover:text-gold focus-visible:w-10 focus-visible:border-elden-gold/60 focus-visible:text-gold ${
+            className={`edge-stats-toggle group fixed right-0 top-1/2 z-40 flex h-16 w-8 -translate-y-1/2 items-center justify-center rounded-l-md border-y border-l border-elden-gold/15 bg-elden-dark/20 text-elden-gold/30 backdrop-blur-sm transition-all duration-500 hover:w-10 hover:border-elden-gold/50 hover:bg-elden-dark/90 hover:text-gold focus-visible:w-10 focus-visible:border-elden-gold/60 focus-visible:text-gold ${hideProjectOverlays} ${
                !hasEnteredAbout
                   ? "pointer-events-none opacity-0"
                   : isCharacterToggleHighlighted
@@ -737,7 +750,7 @@ const Index = () => {
                   soundEffects.playGrace();
                   scrollToSection("hero");
                }}
-               className="fixed bottom-8 right-8 z-40 p-4 bg-elden-gold/20 hover:bg-elden-gold/30 border-2 border-elden-gold/50 hover:border-gold rounded-full shadow-lg shadow-gold/20 hover:shadow-gold/40 transition-all duration-300 hover:scale-110 group animate-fadeIn"
+               className={`fixed bottom-8 right-8 z-40 p-4 bg-elden-gold/20 hover:bg-elden-gold/30 border-2 border-elden-gold/50 hover:border-gold rounded-full shadow-lg shadow-gold/20 hover:shadow-gold/40 transition-all duration-300 hover:scale-110 group animate-fadeIn ${hideProjectOverlays}`}
                aria-label="Back to top"
             >
                <svg

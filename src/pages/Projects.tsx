@@ -5,7 +5,9 @@ const Projects = () => {
   return (
     <div className="relative min-h-screen bg-elden-dark">
       <RuneNavigation />
-      <ProjectsSection />
+      <main className="pb-16 md:pb-0 md:pr-14">
+        <ProjectsSection />
+      </main>
     </div>
   );
 };

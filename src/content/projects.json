@@ -1,8 +1,142 @@
 [
-  {"icon":"ShoppingCart","image":"placeholder","title":"TawTaw Store","description":"A full-featured e-commerce platform where users can browse products, add items to their cart, and complete secure purchases.","technologies":["JavaScript","PHP","MySQL"],"year":"2025","category":"E-Commerce","githubLink":"https://github.com/DriraRayen/TawTaw-Store"},
-  {"icon":"Brain","image":"placeholder","title":"Memora","description":"An interactive flashcard learning platform that helps students study and memorize information effectively through spaced repetition and a massive library of study sets.","technologies":["JavaScript","PHP","MySQL","Scrum"],"year":"2025","category":"Education","githubLink":"https://github.com/DriraRayen/Memora"},
-  {"icon":"HeartPulse","image":"placeholder","title":"VitaCare","description":"A comprehensive health tracking application that allows users to monitor their vital signs, track medications and maintain a personal health diary with secure data management.","technologies":["Spring Boot","React.js","Ant Design","OAuth 2.0","JWT"],"year":"2025","category":"Healthcare","githubLink":"https://github.com/DriraRayen/VitaCare"},
-  {"icon":"Filter","image":"placeholder","title":"SuperCleaner","description":"A Chrome extension that lets users permanently hide unwanted elements on websites, such as ads, pop-ups, images, and cluttered sections.","technologies":["JavaScript","HTML","CSS","Chrome Extensions (Manifest V3)"],"year":"2025","category":"Productivity","githubLink":"https://github.com/Hallous-Yassine/super-cleaner-extension"},
-  {"icon":"Lock","image":"placeholder","title":"CryptoVerse","description":"A web-based cryptography demo showcasing hybrid encryption using TRNG-generated RSA keys from a Raspberry Pi and AES-256-GCM via the Web Crypto API.","technologies":["React","Web Crypto API","AES-256-GCM","RSA-OAEP","Raspberry Pi","TRNG","Framer Motion"],"year":"2025","category":"Cybersecurity","githubLink":"https://github.com/Reoozi/pattern-trust"},
-  {"icon":"MessageSquare","image":"placeholder","title":"TawTaw Chat","description":"A terminal-based messaging application that enables real-time communication between users on the same system through an elegant command-line interface with beautiful visual design.","technologies":["C","Terminal UI"],"year":"2024","category":"Communication","githubLink":"https://github.com/DriraRayen/TawTaw-Chat"}
+  {
+    "icon": "Network",
+    "title": "NetGuard AI",
+    "description": "A telecom monitoring demo that benchmarks anomaly detection and early warning on public RIPE Atlas measurements from Tunisia. A separate 3D telemetry workspace replays simulated fibre faults.",
+    "technologies": ["Python", "FastAPI", "scikit-learn", "React", "Three.js", "RIPE Atlas"],
+    "year": "2026",
+    "category": "Network Analytics",
+    "liveLink": "https://netguard-ai-five.vercel.app/",
+    "screenshots": [
+      { "image": "netguard-field.webp", "alt": "NetGuard AI field study dashboard with round-trip time traces and held-out benchmark results" },
+      { "image": "netguard-telemetry.webp", "alt": "NetGuard AI Signal Atlas showing a three-dimensional surface of simulated fibre telemetry" },
+      { "image": "netguard-mobile.webp", "alt": "NetGuard AI field study on a mobile screen with public probe metrics and detection coverage" }
+    ]
+  },
+  {
+    "icon": "Film",
+    "title": "Curio",
+    "description": "A personal library for films, series, anime, and games. It brings live catalogs into one place and ranks recommendations from what users log, rate, and save.",
+    "technologies": ["React", "Node.js", "SQLite", "TF-IDF"],
+    "year": "2026",
+    "category": "Recommendations",
+    "liveLink": "https://curio-lac-sigma.vercel.app/",
+    "screenshots": [
+      { "image": "curio.webp", "alt": "Curio home screen with title search and entry points for movies, series, anime and games" },
+      { "image": "curio-tablet.webp", "alt": "Curio on a tablet with title search and four media categories" },
+      { "image": "curio-phone.webp", "alt": "Curio on a phone with a compact search and media category grid" }
+    ]
+  },
+  {
+    "icon": "CalendarDays",
+    "title": "Ramadan Companion",
+    "description": "An Arabic-first Ramadan tracker for daily prayers, Quran goals, adhkar, and good deeds. It saves progress offline and supports optional Supabase sync.",
+    "technologies": ["React", "TypeScript", "Tailwind CSS", "Supabase"],
+    "year": "2026",
+    "category": "Productivity",
+    "githubLink": "https://github.com/DriraRayen/ramadhan-tracker-2026",
+    "liveLink": "https://ramadhan-tracker-2026.vercel.app/",
+    "screenshots": [
+      { "image": "ramadan-companion.webp", "alt": "Ramadan Companion dashboard in Arabic with daily worship tracking and Quran goals" },
+      { "image": "ramadan-companion-tablet.webp", "alt": "Ramadan Companion on a tablet with Quran goals and daily completion scores" },
+      { "image": "ramadan-companion-phone.webp", "alt": "Ramadan Companion on a phone with the date, daily summary and Quran reading goal" }
+    ]
+  },
+  {
+    "icon": "CircuitBoard",
+    "title": "EduMinds",
+    "description": "A team-built virtual electronics lab for students. I worked on the website and interactive lessons, including a circuit experiment where students can test a switch and reverse battery polarity.",
+    "technologies": ["React", "Vite", "Three.js"],
+    "year": "2026",
+    "category": "Education",
+    "screenshots": [
+      { "image": "eduminds.webp", "alt": "EduMinds virtual lab showing an interactive circuit with a battery, switch and LED" },
+      { "image": "eduminds-tablet.webp", "alt": "EduMinds circuit lesson on a tablet with the switch closed and the LED lit" },
+      { "image": "eduminds-phone.webp", "alt": "EduMinds on a phone with its virtual lab introduction and experiment links" }
+    ]
+  },
+  {
+    "icon": "Lock",
+    "title": "Pattern Trust",
+    "description": "An interactive cryptography learning site with guided lessons, quizzes, and labs for ciphers, hashing, and hybrid encryption. The playground generates and exports keys locally using Web Crypto.",
+    "technologies": ["React", "TypeScript", "Web Crypto API", "AES-GCM", "RSA-OAEP"],
+    "year": "2025",
+    "category": "Cybersecurity",
+    "liveLink": "https://pattern-trust.vercel.app/",
+    "screenshots": [
+      { "image": "pattern-trust.webp", "alt": "Pattern Trust homepage introducing its cryptography playground and visual Caesar cipher" },
+      { "image": "pattern-trust-tablet.webp", "alt": "Pattern Trust's cryptography playground and Caesar cipher experiment on a tablet" },
+      { "image": "pattern-trust-phone.webp", "alt": "Pattern Trust's cryptography introduction and visual Caesar cipher on a phone" }
+    ]
+  },
+  {
+    "icon": "HeartPulse",
+    "title": "VitaCare",
+    "description": "A personal health application for organizing medical documents, translating PDFs, and maintaining a health profile with key medical information.",
+    "technologies": ["Spring Boot", "React.js", "MySQL", "Ant Design", "OAuth 2.0", "JWT"],
+    "year": "2025",
+    "category": "Healthcare",
+    "githubLink": "https://github.com/DriraRayen/VitaCare",
+    "screenshots": [
+      { "image": "vitacare.webp", "alt": "VitaCare dashboard with document counts, health metrics and medical alerts for a sample patient" },
+      { "image": "vitacare-tablet.webp", "alt": "VitaCare tablet dashboard with document counts and health information panels" },
+      { "image": "vitacare-phone.webp", "alt": "VitaCare sign-in screen on a phone with email and Google sign-in options" }
+    ]
+  },
+  {
+    "icon": "ShoppingCart",
+    "title": "TawTaw Store",
+    "description": "A tech storefront with a filterable product catalog, product variants, favourites, and a shopping cart.",
+    "technologies": ["JavaScript", "PHP", "MySQL"],
+    "year": "2025",
+    "category": "E-Commerce",
+    "githubLink": "https://github.com/DriraRayen/TawTaw-Store",
+    "screenshots": [
+      { "image": "tawtaw-store.webp", "alt": "TawTaw Store product catalog with electronics listings and product filters" },
+      { "image": "tawtaw-store-tablet.webp", "alt": "TawTaw Store on a tablet with the catalog filtered to Apple products" },
+      { "image": "tawtaw-store-phone.webp", "alt": "TawTaw Store homepage on a phone with shopping links and store highlights" }
+    ]
+  },
+  {
+    "icon": "Brain",
+    "title": "Memora",
+    "description": "A flashcard study platform where learners can browse decks by subject, revise with hints, take multiple-choice quizzes, and create their own study sets.",
+    "technologies": ["JavaScript", "PHP", "MySQL", "Scrum"],
+    "year": "2025",
+    "category": "Education",
+    "githubLink": "https://github.com/DriraRayen/Memora",
+    "screenshots": [
+      { "image": "memora.webp", "alt": "Memora revision mode showing the front of a chemistry flashcard and the Flip button" },
+      { "image": "memora-tablet.webp", "alt": "Memora's multiple-choice chemistry quiz on a tablet" },
+      { "image": "memora-phone.webp", "alt": "Memora's flipped chemistry flashcard showing the answer H2O in a phone view" }
+    ]
+  },
+  {
+    "icon": "Filter",
+    "title": "SuperCleaner",
+    "description": "A Chrome extension that lets users permanently hide unwanted elements on websites, such as ads, pop-ups, images, and cluttered sections.",
+    "technologies": ["JavaScript", "HTML", "CSS", "Chrome Extensions (Manifest V3)"],
+    "year": "2025",
+    "category": "Productivity",
+    "githubLink": "https://github.com/Hallous-Yassine/super-cleaner-extension",
+    "screenshots": [
+      { "image": "supercleaner-desktop.webp", "alt": "Two SuperCleaner Chrome extension captures showing site controls and rule specifications side by side" },
+      { "image": "supercleaner-specifications.png", "alt": "SuperCleaner Chrome extension specifications shown in the tablet frame" },
+      { "image": "supercleaner-current-site.png", "alt": "SuperCleaner Chrome extension site controls shown in the phone frame" }
+    ]
+  },
+  {
+    "icon": "MessageSquare",
+    "title": "TawTaw Chat",
+    "description": "A C messaging app that lets users exchange messages in real time between terminal windows on the same computer. It supports Windows and Linux.",
+    "technologies": ["C", "Terminal UI"],
+    "year": "2024",
+    "category": "Communication",
+    "githubLink": "https://github.com/DriraRayen/TawTaw-Chat",
+    "screenshots": [
+      { "image": "tawtaw-chat.png", "alt": "TawTaw Chat terminal welcome screen and main menu" },
+      { "image": "tawtaw-chat-tablet.webp", "alt": "TawTaw Chat's signed-in terminal menu shown in the tablet frame" },
+      { "image": "tawtaw-chat-phone.webp", "alt": "TawTaw Chat's terminal message filters and sample inbox shown in the phone frame" }
+    ]
+  }
 ]
