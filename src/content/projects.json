@@ -43,19 +43,6 @@
     ]
   },
   {
-    "icon": "CircuitBoard",
-    "title": "EduMinds",
-    "description": "A team-built virtual electronics lab for students. I worked on the website and interactive lessons, including a circuit experiment where students can test a switch and reverse battery polarity.",
-    "technologies": ["React", "Vite", "Three.js"],
-    "year": "2026",
-    "category": "Education",
-    "screenshots": [
-      { "image": "eduminds.webp", "alt": "EduMinds virtual lab showing an interactive circuit with a battery, switch and LED" },
-      { "image": "eduminds-tablet.webp", "alt": "EduMinds circuit lesson on a tablet with the switch closed and the LED lit" },
-      { "image": "eduminds-phone.webp", "alt": "EduMinds on a phone with its virtual lab introduction and experiment links" }
-    ]
-  },
-  {
     "icon": "Lock",
     "title": "Pattern Trust",
     "description": "An interactive cryptography learning site with guided lessons, quizzes, and labs for ciphers, hashing, and hybrid encryption. The playground generates and exports keys locally using Web Crypto.",
