@@ -9,27 +9,13 @@
 
 .project-feature-stage {
    position: relative;
-   isolation: isolate;
    min-width: 0;
    aspect-ratio: 1.6;
    overflow: hidden;
    background:
-      radial-gradient(ellipse at 40% 44%, #78523055, transparent 52%),
-      radial-gradient(ellipse at 83% 70%, #1d555b68, transparent 56%),
-      linear-gradient(151deg, #0f1017 10%, #21182b 55%, #101d22 100%);
-}
-
-.project-feature-stage::before {
-   position: absolute;
-   inset: 0;
-   z-index: -1;
-   background:
-      linear-gradient(154deg, transparent 40%, #c6a66b2e 40.2%, transparent 40.6%),
-      linear-gradient(145deg, transparent 62%, #91bcc42d 62.2%, transparent 62.6%),
-      repeating-linear-gradient(0deg, #dfc9990c 0 1px, transparent 1px 28px),
-      repeating-linear-gradient(90deg, #dfc9990c 0 1px, transparent 1px 28px);
-   mask-image: linear-gradient(transparent, black 20%, black 78%, transparent);
-   content: "";
+      linear-gradient(180deg, rgb(12 13 11 / 64%), rgb(15 13 10 / 22%) 40%, #100e0a 100%),
+      radial-gradient(ellipse at 52% 35%, transparent 30%, rgb(9 9 7 / 68%) 100%),
+      url("../../assets/hero-background.jpg") center / cover #14110c;
 }
 
 .project-feature-label {
@@ -52,18 +38,6 @@
    background: var(--frame-gold);
    box-shadow: 0 0 12px #eec47780;
    content: "";
-}
-
-.project-feature-orbit {
-   position: absolute;
-   top: 5%;
-   left: 24%;
-   width: 60%;
-   aspect-ratio: 1;
-   border: 1px solid #d9b16536;
-   border-radius: 50%;
-   box-shadow: 0 0 0 16px #c6a66b0b, 0 0 0 32px #c6a66b0b, inset 0 0 45px #db9d4f29;
-   pointer-events: none;
 }
 
 .project-feature-stand {

@@ -14,7 +14,6 @@ export default function FeaturedProject({ project, icon: Icon }: Props) {
       <article className="project-feature" aria-labelledby="featured-project-title">
          <div className={`project-feature-stage project-feature-stage--${screens.length}`}>
             <span className="project-feature-label">Project showcase</span>
-            <div className="project-feature-orbit" aria-hidden="true" />
             {(screens.length === 1 || screens.length === 3) && <div className="project-feature-stand" aria-hidden="true" />}
             {screens.length === 0 && <Icon className="project-feature-placeholder" aria-hidden="true" />}
             {screens.map(({ src, alt }, index) => (
