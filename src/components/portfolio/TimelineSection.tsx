@@ -9,21 +9,29 @@ import {
    ChevronLeft,
    ChevronRight,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
 import {
    loadGalleryImages,
    filterImagesByEvent,
    type GalleryImage,
 } from "@/lib/galleryLoader";
 import { timelineEvents as contentTimelineEvents } from "@/lib/content";
+import TimelinePhotoViewer from "./TimelinePhotoViewer";
 
 const timelineIcons = { Calendar, Briefcase, GraduationCap, Trophy, Users, Palette, Flag };
-type TimelineTab = "ieee" | "other";
+const timelineTabs = [
+   { id: "all", label: "All Events", icon: Calendar },
+   { id: "ieee", label: "IEEE Events", icon: Trophy },
+   { id: "other", label: "Other Events", icon: Flag },
+] as const;
+const eventDateFormat = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" });
 
 const TimelineSection = () => {
-   const [activeTab, setActiveTab] = useState<TimelineTab>("other");
+   const [activeTab, setActiveTab] = useState("all");
    const [galleryImages, setGalleryImages] = useState<GalleryImage[]>([]);
    const [activeImageIndexes, setActiveImageIndexes] = useState<Record<string, number>>({});
+   const eventList = useRef<HTMLDivElement>(null);
    useEffect(() => {
       const loadImages = async () => {
          try {
@@ -36,80 +44,92 @@ const TimelineSection = () => {
       loadImages();
    }, []);
 
+   useEffect(() => {
+      const list = eventList.current;
+      if (!list || !("IntersectionObserver" in window)) return;
+
+      const observer = new IntersectionObserver((entries) => {
+         const entering = entries.filter((entry) => entry.intersectionRatio >= 0.15);
+         entering.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+
+         entering.forEach(({ target }, index) => {
+            (target as HTMLElement).style.setProperty("--timeline-entry-delay", `${Math.min(index, 3) * 170}ms`);
+            target.classList.add("timeline-entry-visible");
+            observer.unobserve(target);
+         });
+      }, { threshold: 0.15 });
+
+      list.querySelectorAll(".timeline-entry").forEach((entry) => observer.observe(entry));
+      return () => observer.disconnect();
+   }, [activeTab]);
+
    // Map event keys to timeline events
    const timelineEvents = contentTimelineEvents.map((event) => ({
       ...event,
-      icon: timelineIcons[event.icon as keyof typeof timelineIcons],
+      icon: timelineIcons[event.icon as keyof typeof timelineIcons] ?? Calendar,
+      category: event.category ?? (/ieee/i.test(event.title) || event.details.some((detail) => /ieee/i.test(detail)) ? "ieee" : "other"),
    }));
-   const visibleTimelineEvents = timelineEvents.filter((event) => {
-      const isIeeeEvent =
-         event.title.toLowerCase().includes("ieee") ||
-         event.details.some((detail) => detail.toLowerCase().includes("ieee"));
-      return activeTab === "ieee" ? isIeeeEvent : !isIeeeEvent;
-   });
+   const visibleTimelineEvents = timelineEvents.filter((event) => activeTab === "all" || event.category === activeTab);
 
    return (
       <section
          id="timeline"
-         className="relative py-32 px-6 md:px-8 lg:px-16 bg-gradient-to-b from-elden-dark to-elden-dark/95"
+         className="relative py-32 px-6 md:px-8 lg:px-16"
       >
-         <div className="relative z-10 mx-auto max-w-7xl">
+         <Tabs.Root value={activeTab} onValueChange={setActiveTab} className="relative z-10 mx-auto max-w-7xl">
             {/* Section title */}
             <div className="text-center mb-20 animate-fadeIn">
                <h2 className="font-cinzel text-4xl md:text-5xl font-bold text-gold mb-6 tracking-wide">
                   Events Timeline
                </h2>
-                  <div className="grace-divider flex items-center justify-center gap-4 mb-4">
+               <div className="grace-divider flex items-center justify-center gap-4 mb-4">
                   <div className="h-px w-20 bg-gradient-to-r from-transparent via-elden-gold/70 to-elden-gold/40" />
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/70 max-w-2xl mx-auto">
+               <p className="section-intro">
                   Recent achievements and competitions
                </p>
             </div>
 
             <div className="flex justify-center mb-12">
-               <div
-                  className="inline-flex flex-col sm:flex-row gap-2 p-2 rounded-xl border-2 border-elden-gold/30 bg-elden-dark-light/60 shadow-lg shadow-elden-gold/10"
-                  role="tablist"
+               <Tabs.List
+                  className="grid grid-cols-3 gap-1 rounded-xl border-2 border-elden-gold/30 bg-elden-dark-light/60 p-2 shadow-lg shadow-elden-gold/10 sm:inline-flex sm:gap-2"
                   aria-label="Filter events timeline"
                >
-                  {[
-                     { id: "other" as const, label: "Other Events", icon: Flag },
-                     { id: "ieee" as const, label: "IEEE Events", icon: Trophy },
-                  ].map((tab) => {
+                  {timelineTabs.map((tab) => {
                      const Icon = tab.icon;
                      const isActive = activeTab === tab.id;
                      return (
-                        <button
+                        <Tabs.Trigger
                            key={tab.id}
                            type="button"
-                           role="tab"
-                           aria-selected={isActive}
-                           onClick={() => setActiveTab(tab.id)}
-                           className={`flex items-center justify-center gap-2 px-5 py-3 rounded-lg border font-cinzel text-sm sm:text-base tracking-wide transition-all duration-300 ${
+                           value={tab.id}
+                           className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border px-2 py-2 font-cinzel text-xs tracking-wide transition-colors focus-visible:outline-gold sm:px-5 sm:py-3 sm:text-base ${
                               isActive
                                  ? "border-gold bg-elden-gold/20 text-gold shadow-lg shadow-elden-gold/30"
                                  : "border-transparent text-muted-foreground hover:border-elden-gold/40 hover:text-gold-light"
                            }`}
                         >
-                           <Icon className="w-4 h-4" />
+                           <Icon className="hidden h-4 w-4 sm:block" aria-hidden="true" />
                            {tab.label}
-                        </button>
+                        </Tabs.Trigger>
                      );
                   })}
-               </div>
+               </Tabs.List>
             </div>
 
             {/* Timeline - Vertical Design */}
-            <div className="relative mr-auto max-w-7xl">
+            <Tabs.Content value={activeTab} className="relative mr-auto max-w-7xl">
                {/* Vertical line on left */}
                <div className="absolute left-0 top-0 bottom-0 w-px bg-gradient-to-b from-elden-gold/40 via-elden-gold/60 to-elden-gold/40 md:left-1/2" />
 
                {/* Timeline events */}
-               <div className="space-y-8 md:space-y-12">
-                  {visibleTimelineEvents.map((event, index) => {
+               <div ref={eventList} key={activeTab} className="space-y-8 md:space-y-12">
+                  {visibleTimelineEvents.length === 0 && (
+                     <p className="pl-6 text-center text-lg text-muted-foreground">No events in this category yet.</p>
+                  )}
+                  {visibleTimelineEvents.map((event) => {
                      const Icon = event.icon;
                      // Dynamically filter images for this event
                      const eventImages = filterImagesByEvent(
@@ -124,17 +144,13 @@ const TimelineSection = () => {
                      return (
                         <div
                            key={event.eventKey}
-                           className="relative pl-8 sm:pl-12 md:grid md:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] md:gap-6 md:pl-0 animate-slideUp group"
-                           style={{ animationDelay: `${index * 0.15}s` }}
+                           className="timeline-entry group relative pl-8 sm:pl-12 md:grid md:grid-cols-[minmax(0,1fr)_2rem_minmax(0,1fr)] md:gap-6 md:pl-0"
                         >
                            {/* Timeline dot */}
                            <div className="absolute left-0 top-6 -translate-x-1/2 sm:top-8 md:left-1/2">
                               <div className="relative">
                                  {/* Pulsing ring */}
-                                 <div
-                                    className="absolute inset-0 w-4 h-4 sm:w-6 sm:h-6 bg-elden-gold/30 rounded-full animate-ping"
-                                    style={{ animationDuration: "2s" }}
-                                 />
+                                 <div className="timeline-entry-ring absolute inset-0 rounded-full bg-elden-gold/40 opacity-0" />
                                  {/* Solid dot */}
                                  <div className="relative w-4 h-4 sm:w-6 sm:h-6 bg-elden-gold rounded-full border-2 sm:border-4 border-elden-dark shadow-lg shadow-elden-gold/50" />
                               </div>
@@ -142,13 +158,15 @@ const TimelineSection = () => {
 
                            {/* Photo scroll */}
                            {eventImages.length > 0 && (
-                              <div className="relative mb-4 md:col-start-3 md:row-start-1 md:mb-0">
+                              <div className="timeline-entry-photos relative hidden md:col-start-3 md:row-start-1 md:block">
                                  <div className="grid grid-cols-2 gap-2">
                                  {visibleImages.map((image, imageIndex) => (
                                     <figure key={`${event.eventKey}-${imageIndex}`} className="border border-elden-gold/40 bg-elden-dark p-1 shadow-[0_0_16px_rgba(218,165,32,0.16)]">
                                        <img
                                           src={image.src}
                                           alt={`${event.title} - Photo ${imageIndex + 1}`}
+                                          loading="lazy"
+                                          decoding="async"
                                           className="aspect-[4/3] w-full object-cover"
                                        />
                                     </figure>
@@ -195,7 +213,7 @@ const TimelineSection = () => {
                               {/* Glow effect */}
                               <div className="absolute -inset-2 bg-elden-gold/5 rounded-xl blur-xl group-hover:bg-elden-gold/10 transition-all duration-500" />
 
-                              <div className="relative border border-elden-gold/40 bg-elden-dark-light/60 p-4 transition-all duration-300 hover:border-elden-gold/60 sm:p-6 md:p-8">
+                              <div className="timeline-entry-card relative border border-elden-gold/40 bg-elden-dark-light/60 p-4 transition-all duration-300 hover:border-elden-gold/60 sm:p-6 md:p-8">
                                  {/* Corner accents */}
                                  <div className="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-elden-gold/50" />
                                  <div className="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-elden-gold/50" />
@@ -207,7 +225,7 @@ const TimelineSection = () => {
                                           <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-gold" />
                                        </div>
                                        <div className="flex-1 min-w-0">
-                                          <p className="mb-1 font-garamond text-xs uppercase tracking-[0.2em] text-elden-gold/70">Journey entry</p>
+                                          <p className="mb-1 font-garamond text-xs uppercase tracking-[0.2em] text-elden-gold/70">{event.category === "ieee" ? "IEEE event" : "Event"}</p>
                                           <h3 className="font-cinzel text-xl sm:text-2xl md:text-3xl font-bold text-gold mb-1 group-hover:text-gold-light transition-colors">
                                              {event.title}
                                           </h3>
@@ -216,14 +234,15 @@ const TimelineSection = () => {
                                                 {event.team}
                                              </p>
                                           )}
-                                          <p className="font-garamond text-sm sm:text-base text-muted-foreground/90">
+                                          {event.result && <p className="mb-1 font-garamond text-lg font-semibold text-gold-light">{event.result}</p>}
+                                          <p className="font-garamond text-lg leading-snug text-muted-foreground">
                                              {event.description}
                                           </p>
                                        </div>
                                     </div>
                                     <div className="flex-shrink-0 self-start">
-                                       <span className="inline-block border border-elden-gold/50 px-3 py-1.5 text-gold font-cinzel font-bold text-base sm:px-4 sm:py-2 sm:text-lg">
-                                          {event.year}
+                                       <span className="inline-block border border-elden-gold/50 px-3 py-1.5 font-cinzel text-sm font-bold text-gold sm:py-2">
+                                          {event.date ? <time dateTime={event.date}>{eventDateFormat.format(new Date(event.date))}</time> : event.year}
                                        </span>
                                     </div>
                                  </div>
@@ -234,7 +253,7 @@ const TimelineSection = () => {
                                        {event.details.map((detail, i) => (
                                           <span
                                              key={i}
-                                             className="px-2.5 sm:px-3 py-1 sm:py-1.5 bg-elden-dark/60 border border-elden-gold/30 rounded-md text-[10px] sm:text-xs font-garamond text-gold-light/80 hover:border-elden-gold/60 hover:text-gold-light transition-all"
+                                             className="rounded-md border border-elden-gold/30 bg-elden-dark/60 px-2.5 py-1 font-sans text-xs text-gold-light hover:border-elden-gold/60 sm:px-3 sm:py-1.5"
                                           >
                                              {detail}
                                           </span>
@@ -244,12 +263,13 @@ const TimelineSection = () => {
                                  </div>
                               </div>
                            </div>
+                           {eventImages.length > 0 && <TimelinePhotoViewer title={event.title} photos={eventImages} />}
                         </div>
                      );
                   })}
                </div>
-            </div>
-         </div>
+            </Tabs.Content>
+         </Tabs.Root>
       </section>
    );
 };

@@ -56,7 +56,7 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
    return (
       <section
          id="dispatch"
-         className="relative py-24 px-4 md:px-8 lg:px-16 bg-elden-dark-light/30"
+         className="section-surface relative py-24 px-4 md:px-8 lg:px-16"
       >
          <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
@@ -68,12 +68,12 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/80">
+               <p className="section-intro">
                   Send a message across the Lands Between.
                </p>
             </div>
 
-            <div className="relative overflow-hidden rounded-2xl border border-elden-gold/40 bg-gradient-to-br from-elden-dark-light/70 to-elden-dark/80 p-6 shadow-gold sm:p-12">
+            <div data-section-reveal className="relative overflow-hidden rounded-2xl border border-elden-gold/40 bg-gradient-to-br from-elden-dark-light/70 to-elden-dark/80 p-6 shadow-gold sm:p-12">
                <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-elden-gold/50" />
                <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-elden-gold/50" />
                <div className="mx-auto mb-8 flex max-w-2xl items-center justify-between border-b border-elden-gold/25 pb-5">
@@ -94,8 +94,8 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                </div>
                <form onSubmit={handleSubmit} className="mx-auto w-full max-w-2xl space-y-4">
                      <label className="block">
-                        <span className="mb-2 flex items-center gap-2 font-cinzel text-xs uppercase tracking-widest text-elden-gold/80">
-                           <Mail className="h-4 w-4" /> Tarnished&apos;s email
+                        <span className="mb-2 flex items-center gap-2 font-sans text-sm font-medium text-gold-light">
+                           <Mail className="h-4 w-4" /> Your email
                         </span>
                      <input
                         type="email"
@@ -109,8 +109,8 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                      />
                      </label>
                      <label className="block">
-                        <span className="mb-2 flex items-center gap-2 font-cinzel text-xs uppercase tracking-widest text-elden-gold/80">
-                           <ScrollText className="h-4 w-4" /> Dispatch subject
+                        <span className="mb-2 flex items-center gap-2 font-sans text-sm font-medium text-gold-light">
+                           <ScrollText className="h-4 w-4" /> Subject
                         </span>
                      <input
                         type="text"
@@ -124,8 +124,8 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                      />
                      </label>
                      <label className="block">
-                        <span className="mb-2 flex items-center gap-2 font-cinzel text-xs uppercase tracking-widest text-elden-gold/80">
-                           <MessageSquare className="h-4 w-4" /> Message inscription
+                        <span className="mb-2 flex items-center gap-2 font-sans text-sm font-medium text-gold-light">
+                           <MessageSquare className="h-4 w-4" /> Your message
                         </span>
                      <textarea
                         required

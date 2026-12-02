@@ -6,7 +6,6 @@ interface SkillRuneProps {
    rune: string;
    skills: string[];
    description: string;
-   index: number;
    isActive: boolean;
    onHover: () => void;
    onLeave: () => void;
@@ -18,15 +17,14 @@ const SkillRune = ({
    rune,
    skills,
    description,
-   index,
    isActive,
    onHover,
    onLeave,
 }: SkillRuneProps) => {
    return (
       <div
-         className="elden-card relative animate-slideUp border border-elden-mist bg-card/80 p-5 transition-colors duration-300 hover:border-elden-gold/60"
-         style={{ animationDelay: `${index * 0.1}s` }}
+         data-section-reveal
+         className="elden-card relative border border-elden-mist bg-card/80 p-5 transition-colors duration-300 hover:border-elden-gold/60"
          onMouseEnter={onHover}
          onMouseLeave={onLeave}
       >
@@ -48,7 +46,7 @@ const SkillRune = ({
             </div>
          </div>
 
-         <p className="mb-4 font-garamond text-sm leading-relaxed text-muted-foreground">
+         <p className="mb-4 font-garamond text-base leading-relaxed text-muted-foreground">
             {description}
          </p>
 

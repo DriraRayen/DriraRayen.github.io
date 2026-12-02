@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadIEEEImages, type GalleryImage } from "@/lib/galleryLoader";
 import heroBackground from "@/assets/hero-background.jpg";
-import profilePhoto from "@/assets/profile.png";
+import profilePhoto from "@/assets/profile-web.webp";
 import scoutPhoto from "@/assets/scout/457267251_491688690159648_2087364282629311019_n.jpg";
 import scoutPhotoTwo from "@/assets/scout/457495605_2920589678099762_4936891130418150017_n.jpg";
 import scoutPhotoThree from "@/assets/scout/472827168_9199159656773025_2524182767294913578_n.jpg";
@@ -14,6 +14,25 @@ const IEEEGallerySection = () => {
    const [images, setImages] = useState<GalleryImage[]>([]);
    const [loading, setLoading] = useState(true);
    const [error, setError] = useState<string | null>(null);
+   const sectionRef = useRef<HTMLElement>(null);
+
+   useEffect(() => {
+      const section = sectionRef.current;
+      if (!section || !("IntersectionObserver" in window)) return;
+
+      section.classList.add("ieee-reveal-pending");
+      const observer = new IntersectionObserver(([entry]) => {
+         if (entry.intersectionRatio < 0.12) return;
+         section.classList.replace("ieee-reveal-pending", "ieee-reveal-enter");
+         observer.disconnect();
+      }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+      observer.observe(section);
+      return () => {
+         observer.disconnect();
+         section.classList.remove("ieee-reveal-pending", "ieee-reveal-enter");
+      };
+   }, []);
+
    useEffect(() => {
       loadIEEEImages()
          .then(setImages)
@@ -52,54 +71,58 @@ const IEEEGallerySection = () => {
    ];
 
    return (
-      <section id="ieee-gallery" className="relative py-24 px-4 md:px-8 lg:px-16">
+      <section ref={sectionRef} id="ieee-gallery" className="relative py-24 px-4 md:px-8 lg:px-16">
          <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16">
                <h2 className="font-cinzel text-4xl md:text-5xl font-bold text-gold mb-4">IEEE Highlights</h2>
-               <div className="grace-divider flex items-center justify-center gap-4 mb-6">
+               <div className="ieee-divider flex items-center justify-center gap-4 mb-6">
                   <div className="h-px w-20 bg-gradient-to-r from-transparent via-elden-gold/70 to-elden-gold/40" />
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/70">A selection of IEEE activities and community moments</p>
+               <p className="section-intro">A selection of IEEE activities and community moments</p>
             </div>
-            {loading ? (
-               <p className="text-center font-garamond text-lg text-muted-foreground/70">Loading IEEE activities...</p>
-            ) : error ? (
-               <p className="text-center font-garamond text-lg text-red-300">{error}</p>
-            ) : (
-               <div className="relative mx-auto max-w-5xl">
-                  <div className="relative isolate h-[24rem] sm:h-[32rem] lg:h-[40rem]">
+            <div className="ieee-collage relative mx-auto max-w-5xl">
+               {loading ? (
+                  <p className="text-center font-garamond text-lg text-muted-foreground/70">Loading IEEE activities...</p>
+               ) : error ? (
+                  <p className="text-center font-garamond text-lg text-red-300">{error}</p>
+               ) : (
+                  <>
+                     <div className="relative isolate h-[24rem] sm:h-[32rem] lg:h-[40rem]">
                         {collageImages.slice(0, collagePositions.length).map((image, imageIndex) => (
                            <figure
                               key={`ieee-gallery-${imageIndex}`}
-                              className={`group absolute transform-gpu overflow-hidden border border-elden-gold/60 bg-elden-dark shadow-[0_0_22px_rgba(218,165,32,0.28)] transition-[transform,box-shadow,border-color] duration-500 ease-out hover:z-[60] hover:scale-[1.14] hover:rotate-0 hover:border-gold hover:shadow-[0_0_42px_rgba(218,165,32,0.7)] ${collagePositions[imageIndex]}`}
+                              className={`ieee-collage-card absolute overflow-hidden border border-elden-gold/60 bg-elden-dark ${collagePositions[imageIndex]}`}
                            >
                               <img
                                  src={image}
                                  alt={`IEEE activity photo ${imageIndex + 1}`}
                                  loading="lazy"
-                                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                 decoding="async"
+                                 className="h-full w-full object-cover"
                               />
                               <div className="absolute inset-0 bg-gradient-to-t from-elden-dark/70 via-transparent to-transparent" />
                            </figure>
                         ))}
-                  </div>
-                  {collageImages.length > collagePositions.length && (
-                     <div className="mx-auto mt-6 flex flex-wrap justify-center gap-4">
-                        {collageImages.slice(collagePositions.length).map((image, index) => (
-                           <img
-                              key={image}
-                              src={image}
-                              alt={`IEEE activity photo ${collagePositions.length + index + 1}`}
-                              loading="lazy"
-                              className="aspect-[4/3] w-48 max-w-full border border-elden-gold/60 object-cover"
-                           />
-                        ))}
                      </div>
-                  )}
-               </div>
-            )}
+                     {collageImages.length > collagePositions.length && (
+                        <div className="mx-auto mt-6 flex flex-wrap justify-center gap-4">
+                           {collageImages.slice(collagePositions.length).map((image, index) => (
+                              <img
+                                 key={image}
+                                 src={image}
+                                 alt={`IEEE activity photo ${collagePositions.length + index + 1}`}
+                                 loading="lazy"
+                                 decoding="async"
+                                 className="aspect-[4/3] w-48 max-w-full border border-elden-gold/60 object-cover"
+                              />
+                           ))}
+                        </div>
+                     )}
+                  </>
+               )}
+            </div>
          </div>
       </section>
    );

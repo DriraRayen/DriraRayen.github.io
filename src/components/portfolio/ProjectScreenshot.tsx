@@ -8,17 +8,19 @@ interface Props {
    alt: string;
    className: string;
    showExpandIcon?: boolean;
+   inspectLabel?: string;
 }
 
-export default function ProjectScreenshot({ title, src, alt, className, showExpandIcon }: Props) {
+export default function ProjectScreenshot({ title, src, alt, className, showExpandIcon, inspectLabel }: Props) {
    return (
       <Dialog.Root onOpenChange={(open) => {
          if (open) soundEffects.playModalOpen();
          else soundEffects.playModalClose();
       }}>
-         <Dialog.Trigger className={className} aria-label={`Enlarge screenshot of ${alt}`}>
+         <Dialog.Trigger className={className} aria-label={inspectLabel ? `${inspectLabel}: ${alt}` : `Enlarge screenshot of ${alt}`}>
             <img src={src} alt="" loading="lazy" />
             {showExpandIcon && <span aria-hidden="true" className="project-feature-enlarge"><Maximize2 /></span>}
+            {inspectLabel && <span aria-hidden="true" className="project-feature-inspect">{inspectLabel}</span>}
          </Dialog.Trigger>
          <Dialog.Portal>
             <Dialog.Overlay className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-sm animate-fadeIn" />

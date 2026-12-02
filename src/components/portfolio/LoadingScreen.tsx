@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import loadingArtwork from "@/assets/loading-tarnished.jpg";
+import loadingArtwork from "@/assets/loading-elden-ring-1600.webp";
+import loadingArtworkDesktop from "@/assets/loading-elden-ring-1600.avif";
+import loadingArtworkWide from "@/assets/loading-elden-ring-2400.avif";
+import loadingArtworkMobile from "@/assets/loading-elden-ring-mobile.avif";
 
 const LoadingScreen = () => {
    const [isExiting, setIsExiting] = useState(false);
@@ -24,16 +27,18 @@ const LoadingScreen = () => {
             isExiting ? "opacity-0" : "opacity-100"
          }`}
       >
-         <img
-            src={loadingArtwork}
-            alt=""
-            className={`absolute inset-0 h-full w-full object-contain transition-[transform,filter] ease-out ${
-               isExiting ? "scale-110 blur-sm" : "scale-100"
-            }`}
-            style={{ transitionDuration: "1400ms" }}
-         />
-         <div className="absolute inset-0 bg-gradient-to-t from-[#030504]/85 via-[#030504]/25 to-black/10" />
-         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_20%,rgba(0,0,0,0.7)_100%)]" />
+         {/* Official Elden Ring gallery screenshot. https://www.eldenring.jp/resources/images/movieandimages/screenshot/4k/65.jpg */}
+         <picture>
+            <source media="(max-width: 639px) and (orientation: portrait)" type="image/avif" srcSet={loadingArtworkMobile} />
+            <source type="image/avif" srcSet={`${loadingArtworkDesktop} 1600w, ${loadingArtworkWide} 2400w`} sizes="100vw" />
+            <img
+               src={loadingArtwork}
+               alt=""
+               fetchPriority="high"
+               className="absolute inset-0 h-full w-full object-cover object-[53%_center] sm:object-center"
+            />
+         </picture>
+         <div className="absolute inset-0 bg-[linear-gradient(to_bottom,transparent_42%,rgba(5,7,4,0.15)_61%,rgba(5,7,4,0.94)_100%)]" />
          <div
             className={`pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(218,165,32,0.48),rgba(218,165,32,0.12)_24%,transparent_68%)] transition-opacity duration-700 ${
                isExiting ? "opacity-100" : "opacity-0"

@@ -30,16 +30,16 @@
   {
     "icon": "CalendarDays",
     "title": "Ramadan Companion",
-    "description": "An Arabic-first Ramadan tracker for daily prayers, Quran goals, adhkar, and good deeds. It saves progress offline and supports optional Supabase sync.",
+    "description": "An Arabic Ramadan tracker for fasting, prayers, Quran goals, and daily reflections. An interactive calendar shows which days were fasted, and a progress dashboard summarizes worship scores and reading goals. The tracker supports light and dark modes.",
     "technologies": ["React", "TypeScript", "Tailwind CSS", "Supabase"],
     "year": "2026",
     "category": "Productivity",
     "githubLink": "https://github.com/DriraRayen/ramadhan-tracker-2026",
     "liveLink": "https://ramadhan-tracker-2026.vercel.app/",
     "screenshots": [
-      { "image": "ramadan-companion.webp", "alt": "Ramadan Companion dashboard in Arabic with daily worship tracking and Quran goals" },
-      { "image": "ramadan-companion-tablet.webp", "alt": "Ramadan Companion on a tablet with Quran goals and daily completion scores" },
-      { "image": "ramadan-companion-phone.webp", "alt": "Ramadan Companion on a phone with the date, daily summary and Quran reading goal" }
+      { "image": "ramadan-companion.webp", "alt": "Ramadan Companion desktop dashboard with a Ramadan banner, progress totals, and daily worship tracking" },
+      { "image": "ramadan-companion-tablet.webp", "alt": "Ramadan Companion's dark-mode history page on a tablet with a fasting calendar and monthly progress statistics" },
+      { "image": "ramadan-companion-phone.webp", "alt": "Ramadan Companion on a phone with the selected Ramadan day, daily completion percentage, and worship checklist" }
     ]
   },
   {
@@ -87,15 +87,15 @@
   {
     "icon": "Brain",
     "title": "Memora",
-    "description": "A flashcard study platform where learners can browse decks by subject, revise with hints, take multiple-choice quizzes, and create their own study sets.",
-    "technologies": ["JavaScript", "PHP", "MySQL", "Scrum"],
+    "description": "A flashcard study platform with 45 sample decks and 360 cards across nine subjects. Learners can search the catalog, use hints while reviewing cards, and take quizzes at three difficulty levels. Approved creators can publish their own study sets.",
+    "technologies": ["JavaScript", "PHP", "MySQL"],
     "year": "2025",
     "category": "Education",
     "githubLink": "https://github.com/DriraRayen/Memora",
     "screenshots": [
-      { "image": "memora.webp", "alt": "Memora revision mode showing the front of a chemistry flashcard and the Flip button" },
-      { "image": "memora-tablet.webp", "alt": "Memora's multiple-choice chemistry quiz on a tablet" },
-      { "image": "memora-phone.webp", "alt": "Memora's flipped chemistry flashcard showing the answer H2O in a phone view" }
+      { "image": "memora.webp", "alt": "Memora's searchable flashcard catalog with nine subject filters and a list of study sets" },
+      { "image": "memora-tablet.webp", "alt": "Memora's multiple-choice quiz for the Carthage and the Punic World deck on a tablet" },
+      { "image": "memora-phone.webp", "alt": "Memora on a phone showing Phoenicians as the answer on a flipped Carthage flashcard" }
     ]
   },
   {

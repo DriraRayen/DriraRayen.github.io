@@ -8,7 +8,7 @@ const CertificatesSection = () => {
    return (
       <section
          id="certificates"
-         className="relative py-24 px-4 md:px-8 lg:px-16 bg-elden-dark-light/30"
+         className="section-surface relative py-24 px-4 md:px-8 lg:px-16"
       >
          <div className="max-w-7xl mx-auto">
             {/* Section title */}
@@ -21,7 +21,7 @@ const CertificatesSection = () => {
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground max-w-2xl mx-auto">
+               <p className="section-intro">
                   Verified achievements earned along the path
                </p>
             </div>
@@ -31,8 +31,7 @@ const CertificatesSection = () => {
                {certificateItems.map((cert, index) => (
                   <div
                      key={index}
-                     className="elden-card group relative overflow-hidden border border-elden-mist bg-card/80 transition-colors duration-300 hover:border-elden-gold/60 cursor-pointer animate-slideUp"
-                     style={{ animationDelay: `${index * 0.15}s` }}
+                     data-section-reveal className="elden-card group relative overflow-hidden border border-elden-mist bg-card/80 transition-colors duration-300 hover:border-elden-gold/60 cursor-pointer"
                      onClick={() => setSelectedCert(index)}
                   >
                      <div className="relative aspect-[16/9] overflow-hidden">
@@ -75,7 +74,7 @@ const CertificatesSection = () => {
 
          {/* Certificate Modal */}
          {selectedCert !== null && (
-            <div className="fixed inset-0 z-50 bg-elden-dark/95 flex items-center justify-center p-4 animate-fadeIn overflow-y-auto">
+            <div role="dialog" aria-modal="true" aria-label={certificateItems[selectedCert].title} className="fixed inset-0 z-50 bg-elden-dark/95 flex items-center justify-center p-4 animate-fadeIn overflow-y-auto">
                <button
                   onClick={() => setSelectedCert(null)}
                   className="fixed top-4 right-4 p-2 bg-card border border-gold rounded-full hover:bg-elden-gold hover:text-elden-dark transition-all duration-300 z-10"

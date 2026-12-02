@@ -91,17 +91,15 @@ DriraRayen.github.io/
 
 ## Local content dashboard
 
-Run `npm run admin`, then open `http://127.0.0.1:4173` in your browser. The
-dashboard edits the JSON files in `src/content/` and uploads images into the
-existing certificate or gallery asset folders. It is intentionally local-only
-and is never included in the public GitHub Pages build.
+Run `npm run admin`, then open `http://127.0.0.1:4173` in your browser. Use
+**Add a Timeline event** to enter the date, category, and summary. You can
+include a team, result, tags, and up to six photos. Preview the event before
+saving. The first photo becomes its mobile cover.
 
-After saving changes, preview and deploy the site as usual:
-
-```bash
-npm run build
-npm run deploy
-```
+The local dashboard also has a JSON editor for existing entries and other
+content, plus a separate upload form for gallery and certificate images.
+Preview changes with `npm run dev`. Commit the saved content and photos and
+push to `main` to publish through GitHub Pages.
 
 ### Automatic deployment
 

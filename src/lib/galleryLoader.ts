@@ -9,6 +9,15 @@ export interface GalleryImage {
    event: string;
 }
 
+const galleryPreviews = import.meta.glob<string>("/src/assets/previews/**/*.webp", {
+   eager: true,
+   import: "default",
+});
+
+export function getGalleryPreview(path: string, original: string): string {
+   return galleryPreviews[`${path.replace("/assets/", "/assets/previews/")}.webp`] ?? original;
+}
+
 interface EventConfig {
    title: string;
    description: string;
@@ -127,14 +136,14 @@ export async function loadGalleryImages(): Promise<GalleryImage[]> {
 
 export async function loadIEEEImages(): Promise<GalleryImage[]> {
    const imageModules = import.meta.glob<{ default: string }>(
-      "@/assets/ieee/**/*.{jpg,jpeg,png,gif,webp}",
+      "/src/assets/ieee/**/*.{jpg,jpeg,png,gif,webp}",
       { eager: true }
    );
    return Object.entries(imageModules).map(([path, module]) => {
       const pathParts = path.split("/");
       const year = pathParts[pathParts.length - 2];
       return {
-         src: module.default,
+         src: getGalleryPreview(path, module.default),
          title: `IEEE Activities ${year}`,
          description: `IEEE activities organized in ${year}`,
          category: "IEEE",

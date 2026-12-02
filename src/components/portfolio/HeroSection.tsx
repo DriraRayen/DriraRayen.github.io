@@ -1,14 +1,24 @@
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Download, Github, Linkedin } from "lucide-react";
+import { cvDownload } from "@/lib/content";
+import FloatingRunes from "./FloatingRunes";
 import heroBackground from "@/assets/hero-background.jpg";
-import profilePhoto from "@/assets/profile.png";
-import tarnishedArtwork from "@/assets/tarnished-wanderer.png";
+import profilePhoto from "@/assets/profile-web.webp";
+import tarnishedArtwork from "@/assets/tarnished-wanderer-web.webp";
 
 interface HeroSectionProps {
    isTarnished: boolean;
    onToggleTarnished: () => void;
+   onCvDownload: () => void;
 }
 
-const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
+const socialLinks = [
+   { label: "LinkedIn", href: "https://linkedin.com/in/DriraRayen", icon: Linkedin },
+   { label: "GitHub", href: "https://github.com/DriraRayen", icon: Github },
+];
+
+const iconLinkClassName = "group inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border border-elden-gold/50 bg-black/30 text-gold transition-colors hover:border-gold hover:bg-elden-gold/15 hover:text-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-elden-dark";
+
+const HeroSection = ({ isTarnished, onToggleTarnished, onCvDownload }: HeroSectionProps) => {
 
    const scrollToAbout = () => {
       document.getElementById("about")?.scrollIntoView({ behavior: "smooth" });
@@ -22,17 +32,24 @@ const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
             backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url(${heroBackground})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
-            backgroundAttachment: "fixed",
          }}
       >
          {/* Overlay gradient */}
          <div className="absolute inset-0 bg-gradient-to-b from-elden-dark/60 via-transparent to-elden-dark" />
          <div className="hero-erdtree-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+         <FloatingRunes />
+         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <span className="gold-mote gold-mote-one" />
+            <span className="gold-mote gold-mote-two" />
+            <span className="gold-mote gold-mote-three" />
+            <span className="gold-mote gold-mote-four" />
+            <span className="gold-mote gold-mote-five" />
+         </div>
 
-         <div className="relative z-10 px-6 md:px-8 animate-fadeIn max-w-7xl mx-auto w-full">
+         <div className="relative z-10 px-6 md:px-8 max-w-7xl mx-auto w-full">
             <div className="grid md:grid-cols-[1fr_1.2fr] gap-16 lg:gap-20 items-center">
                {/* Left side - Profile Image */}
-               <div className="flex justify-center md:justify-end animate-slideUp order-2 md:order-1">
+               <div data-section-reveal className="flex justify-center md:justify-end order-2 md:order-1">
                   <div className="relative group w-full max-w-sm">
                      {/* Enhanced glow effect */}
                      <div className="absolute -inset-4 bg-elden-gold/10 rounded-2xl blur-3xl group-hover:bg-elden-gold/20 transition-all duration-700" />
@@ -51,6 +68,7 @@ const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
                            alt="Rayen Drira - Electronic Communication Systems Engineering Student"
                            className="portrait-photo absolute inset-0 h-full w-full object-cover object-center"
                            loading="eager"
+                           fetchPriority="high"
                            onError={(e) => {
                               console.error("Failed to load profile image");
                               e.currentTarget.style.display = "none";
@@ -62,6 +80,7 @@ const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
                            src={tarnishedArtwork}
                            alt=""
                            aria-hidden="true"
+                           fetchPriority="low"
                            className="portrait-tarnished absolute inset-0 h-full w-full object-cover object-center"
                         />
                         <div className="portrait-awakening pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -108,11 +127,10 @@ const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
 
                {/* Right side - Information */}
                <div
-                  className="text-left animate-slideUp order-1 md:order-2"
-                  style={{ animationDelay: "0.15s" }}
+                  className="order-1 min-w-0 text-left md:order-2"
                >
                   {/* Name with enhanced styling */}
-                  <h1 className="font-cinzel text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-gold tracking-wide leading-tight">
+                  <h1 tabIndex={-1} className="font-cinzel text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-gold tracking-wide leading-tight focus:outline-none">
                      <span className="whitespace-nowrap">RAYEN DRIRA</span>
                   </h1>
 
@@ -124,35 +142,56 @@ const HeroSection = ({ isTarnished, onToggleTarnished }: HeroSectionProps) => {
                   </div>
 
                   {/* Professional title with better hierarchy */}
-                  <p className="font-garamond text-2xl md:text-3xl text-gold-light/95 mb-4 font-medium">
+                  <p data-section-reveal className="mb-4 max-w-[32ch] font-garamond text-2xl font-semibold leading-snug text-gold-light md:text-3xl">
                      Electronic Communication Systems Engineering Student
                   </p>
 
                   {/* Subtitle */}
-                  <p className="font-garamond text-base text-muted-foreground/70 mb-8 uppercase tracking-widest">
+                  <p data-section-reveal className="mb-8 font-sans text-sm font-medium text-muted-foreground">
                      Hardware • Software • Innovation
                   </p>
 
                   {/* Description with better typography */}
-                  <p className="font-garamond text-lg md:text-xl text-muted-foreground/90 mb-10 leading-relaxed max-w-2xl">
+                  <p data-section-reveal className="mb-10 max-w-[48ch] font-garamond text-xl leading-relaxed text-foreground">
                      Rising through every challenge, mastering every path I
                      take. GitGud!
                   </p>
 
                   {/* Enhanced CTA Button */}
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div data-section-reveal className="flex items-center gap-2 max-[359px]:gap-1 sm:gap-3">
                      <button
                         onClick={scrollToAbout}
-                        className="group relative inline-flex items-center gap-4 overflow-hidden rounded-sm border border-elden-gold/70 bg-black/30 px-10 py-4 font-cinzel shadow-[0_0_22px_rgba(218,165,32,0.12)] transition-all duration-500 hover:-translate-y-1 hover:border-gold hover:bg-elden-gold/10 hover:shadow-[0_0_32px_rgba(218,165,32,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-elden-dark active:translate-y-0"
+                        className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-sm border border-elden-gold/70 bg-black/30 px-4 py-4 font-cinzel shadow-[0_0_22px_rgba(218,165,32,0.12)] transition-all duration-500 hover:-translate-y-1 hover:border-gold hover:bg-elden-gold/10 hover:shadow-[0_0_32px_rgba(218,165,32,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-elden-dark active:translate-y-0 max-[359px]:gap-1.5 max-[359px]:px-2 sm:gap-4 sm:px-10"
                         aria-label="Explore my portfolio"
                      >
                         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gold/10 to-transparent -translate-x-full transition-transform duration-1000 group-hover:translate-x-full" />
-                        <span className="relative text-sm font-semibold uppercase tracking-[0.3em] text-gold transition-colors group-hover:text-gold-light">
+                        <span className="relative whitespace-nowrap text-xs font-semibold uppercase tracking-widest text-gold transition-colors group-hover:text-gold-light max-[359px]:tracking-wide sm:text-sm sm:tracking-[0.3em]">
                            Game Start
                         </span>
-                        <ArrowDown className="relative h-5 w-5 text-gold transition-all duration-300 group-hover:translate-y-1 group-hover:text-gold-light" />
+                        <ArrowDown className="relative h-5 w-5 text-gold transition-all duration-300 group-hover:translate-y-1 group-hover:text-gold-light max-[359px]:h-4 max-[359px]:w-4" />
                      </button>
-
+                     {socialLinks.map(({ label, href, icon: Icon }) => (
+                        <a
+                           key={label}
+                           href={href}
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label={label}
+                           title={label}
+                           className={iconLinkClassName}
+                        >
+                           <Icon className="h-5 w-5" aria-hidden="true" />
+                        </a>
+                     ))}
+                     <a
+                        {...cvDownload}
+                        onClick={onCvDownload}
+                        aria-label="Download my CV"
+                        title="Download my CV"
+                        className={iconLinkClassName}
+                     >
+                        <Download className="h-5 w-5 group-hover:animate-glow" aria-hidden="true" />
+                     </a>
                   </div>
                </div>
             </div>

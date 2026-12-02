@@ -23,8 +23,8 @@ class SoundEffectsManager {
     }
   }
 
-  private initContext(): AudioContext | null {
-    if (!SOUND_EFFECTS_ENABLED) return null;
+  private initContext(allowProjectSound = false): AudioContext | null {
+    if (!SOUND_EFFECTS_ENABLED && !allowProjectSound) return null;
     if (typeof window === "undefined") return null;
 
     if (!this.ctx) {
@@ -138,9 +138,17 @@ class SoundEffectsManager {
    * Soft parchment/stone navigation transition click
    */
   public playNavClick(): void {
+    this.playSelectionTone();
+  }
+
+  public playProjectSelect(): void {
+    this.playSelectionTone(true);
+  }
+
+  private playSelectionTone(allowProjectSound = false): void {
     if (this.muted) return;
     this.lastSpecialSoundTime = Date.now();
-    const ctx = this.initContext();
+    const ctx = this.initContext(allowProjectSound);
     if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime;
 

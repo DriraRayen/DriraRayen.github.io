@@ -1,4 +1,5 @@
 import { Download, Mail, Github, Linkedin, Phone, MapPin, Send } from "lucide-react";
+import { cvDownload } from "@/lib/content";
 
 interface ContactSectionProps {
    onCvDownload?: () => void;
@@ -8,7 +9,7 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
    return (
       <section
          id="contact"
-         className="relative py-24 px-4 md:px-8 lg:px-16 bg-elden-dark-light/30"
+         className="section-surface relative py-24 px-4 md:px-8 lg:px-16"
       >
          <div className="max-w-6xl mx-auto">
             {/* Section title */}
@@ -21,7 +22,7 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/70 max-w-2xl mx-auto">
+               <p className="section-intro">
                   Invoke this ancient rune to establish a connection across the
                   digital veil
                </p>
@@ -30,7 +31,7 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
             {/* Contact content */}
             <div className="grid items-stretch md:grid-cols-2 gap-12">
                {/* Left side - Mystical message */}
-               <div className="flex h-full flex-col space-y-6 animate-slideUp">
+               <div data-section-reveal className="flex h-full flex-col space-y-6">
                   <div className="flex-1 bg-card border border-elden-mist p-8 rounded-lg shadow-gold hover:shadow-gold-intense hover:border-elden-gold/50 transition-all duration-300">
                      <h3 className="font-cinzel text-2xl font-bold text-gold mb-3">
                         Seek an Alliance?
@@ -65,8 +66,7 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
 
                   {/* CV */}
                   <a
-                     href="/Rayen-Drira-CV.pdf"
-                     download="Rayen-Drira-CV.pdf"
+                     {...cvDownload}
                      onClick={onCvDownload}
                      className="flex items-center justify-center gap-3 rounded-lg border-2 border-elden-gold/50 bg-card px-6 py-4 font-cinzel text-sm text-gold shadow-gold transition-all duration-300 hover:border-gold hover:bg-elden-gold/10 hover:shadow-gold-intense group"
                   >
@@ -77,8 +77,7 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
 
                {/* Right side - Contact methods */}
                <div
-                  className="flex h-full flex-col space-y-4 animate-slideUp"
-                  style={{ animationDelay: "0.2s" }}
+                  data-section-reveal className="flex h-full flex-col space-y-4"
                >
                   {/* Email */}
                   <a

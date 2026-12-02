@@ -21,19 +21,18 @@ const SkillsSection = () => {
                   <div className="w-2 h-2 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/70 max-w-2xl mx-auto">
+               <p className="section-intro">
                   Player attributes and equipped abilities
                </p>
             </div>
 
             {/* Skills grid */}
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-               {skillCategories.map((category, index) => (
+               {skillCategories.map((category) => (
                   <SkillRune
                      key={category.title}
                      {...category}
                      icon={skillIcons[category.title as keyof typeof skillIcons] ?? Code2}
-                     index={index}
                      isActive={activeSkill === category.title}
                      onHover={() => setActiveSkill(category.title)}
                      onLeave={() => setActiveSkill(null)}

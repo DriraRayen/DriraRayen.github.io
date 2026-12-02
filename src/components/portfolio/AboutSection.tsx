@@ -36,7 +36,7 @@ const AboutSection = () => {
             {/* Main content */}
             <div className="grid lg:grid-cols-[1.2fr_1fr] gap-16 items-start">
                {/* Introduction text */}
-               <div className="space-y-6 animate-slideUp">
+               <div data-section-reveal className="space-y-6">
                   <div className="relative group">
                      {/* Glow effect */}
                      <div className="absolute -inset-2 bg-elden-gold/5 rounded-xl blur-xl group-hover:bg-elden-gold/10 transition-all duration-500" />
@@ -120,8 +120,7 @@ const AboutSection = () => {
 
                {/* Languages & Interests in place of Expertise */}
                <div
-                  className="space-y-6 animate-slideUp"
-                  style={{ animationDelay: "0.15s" }}
+                  data-section-reveal className="space-y-6"
                >
                   {/* Languages */}
                   <div className="relative group">
@@ -205,7 +204,7 @@ const AboutSection = () => {
                   </div>
                </div>
 
-               <div className="max-w-4xl mx-auto space-y-4 md:space-y-6">
+               <div data-section-reveal className="max-w-4xl mx-auto space-y-4 md:space-y-6">
                   {educationItems.map((education, index) => (
                      <EducationCard key={`${education.institution}-${education.title}`} education={education} index={index} />
                   ))}

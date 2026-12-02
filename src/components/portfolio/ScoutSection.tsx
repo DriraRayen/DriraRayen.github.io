@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight, X, Play, Pause } from "lucide-react";
+import { getGalleryPreview } from "@/lib/galleryLoader";
 
 // Import all scout images
 import img_2018_1 from "@/assets/scout/49043082_2143650268990701_844678350382301184_n.jpg";
@@ -116,12 +117,36 @@ interface ScoutPhoto {
    year: ScoutYear;
 }
 
+const scoutAssets = import.meta.glob<string>("/src/assets/scout/*.{jpg,jpeg,png,gif,webp}", {
+   eager: true,
+   import: "default",
+});
+const scoutPreviews = new Map(
+   Object.entries(scoutAssets).map(([path, original]) => [original, getGalleryPreview(path, original)])
+);
+
 const ScoutSection = () => {
    const [currentImageIndex, setCurrentImageIndex] = useState(0);
    const [lightboxOpen, setLightboxOpen] = useState(false);
    const [isPlaying, setIsPlaying] = useState(false);
-   const [loadedImages, setLoadedImages] = useState<Set<number>>(new Set());
+   const [filmPaused, setFilmPaused] = useState(false);
    const lightboxRef = useRef<HTMLDivElement>(null);
+   const filmRef = useRef<HTMLDivElement>(null);
+
+   useEffect(() => {
+      const film = filmRef.current;
+      if (!film) return;
+      if (!("IntersectionObserver" in window)) {
+         film.dataset.inView = "true";
+         return;
+      }
+
+      const observer = new IntersectionObserver(([entry]) => {
+         film.dataset.inView = String(entry.isIntersecting);
+      });
+      observer.observe(film);
+      return () => observer.disconnect();
+   }, []);
 
    const scoutPhotos: ScoutPhoto[] = useMemo(
       () => [
@@ -266,11 +291,6 @@ const ScoutSection = () => {
       setIsPlaying((prev) => !prev);
    };
 
-   // Handle image loading
-   const handleImageLoad = (index: number) => {
-      setLoadedImages((prev) => new Set(prev).add(index));
-   };
-
    // Slideshow autoplay effect
    useEffect(() => {
       if (!isPlaying || !lightboxOpen) return;
@@ -319,19 +339,11 @@ const ScoutSection = () => {
 
    return (
       <section id="scouts" className="relative py-32 overflow-hidden">
-         {/* Background with parallax effect */}
          <div className="absolute inset-0 bg-gradient-to-b from-elden-dark via-elden-dark-light to-elden-dark" />
-
-         {/* Decorative elements */}
-         <div className="absolute top-20 left-10 w-32 h-32 bg-elden-gold/5 rounded-full blur-3xl animate-pulse" />
-         <div
-            className="absolute bottom-20 right-10 w-40 h-40 bg-elden-gold/5 rounded-full blur-3xl animate-pulse"
-            style={{ animationDelay: "1s" }}
-         />
 
          <div className="relative z-10 max-w-7xl mx-auto px-6">
             {/* Section Header */}
-            <div className="text-center mb-8 animate-fadeIn">
+            <div className="text-center mb-8">
                <h2 className="font-cinzel text-3xl md:text-4xl lg:text-5xl font-bold text-gold mb-5">
                   Scouts Cutscene
                </h2>
@@ -340,53 +352,67 @@ const ScoutSection = () => {
                   <div className="w-3 h-3 bg-elden-gold rounded-full shadow-lg shadow-elden-gold/50" />
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
-               <p className="font-garamond text-lg text-muted-foreground/70 max-w-3xl mx-auto leading-relaxed">
+               <p className="section-intro">
                   13 years in the Tunisian Scouts shaped me into a leader,
                   taught me resilience, and gave me a second family
                </p>
                <p className="mt-2 font-cinzel text-sm uppercase tracking-[0.3em] text-gold">
                   Memories in Motion
                </p>
+               <button
+                  type="button"
+                  aria-controls="scout-filmstrip"
+                  onClick={() => setFilmPaused((paused) => !paused)}
+                  className="mt-3 rounded border border-elden-gold/40 px-3 py-1.5 font-cinzel text-xs text-gold hover:border-gold focus-visible:outline-gold motion-reduce:hidden"
+               >
+                  {filmPaused ? "Play filmstrip" : "Pause filmstrip"}
+               </button>
             </div>
 
-            {/* Endless two-row film cutscene */}
-            <div className="relative overflow-hidden border border-elden-gold/30 bg-elden-dark/60 p-2 shadow-[0_0_30px_rgba(218,165,32,0.12)] sm:p-3">
-               <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-elden-dark to-transparent" />
-               <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-elden-dark to-transparent" />
+            <div
+               ref={filmRef}
+               id="scout-filmstrip"
+               role="region"
+               aria-label="Scout photo filmstrip"
+               data-paused={filmPaused || lightboxOpen}
+               className="scout-film relative border border-elden-gold/30 bg-elden-dark/60 p-2 sm:p-3"
+            >
+               <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-elden-dark to-transparent motion-reduce:hidden" />
+               <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-elden-dark to-transparent motion-reduce:hidden" />
                {[0, 1].map((row) => {
                   const rowPhotos = filteredPhotos
                      .map((photo, index) => ({ photo, index }))
-                     .filter((_, index) => index % 2 === row);
+                     .filter(({ index }) => index % 2 === row);
                   return (
-                     <div key={row} className="relative overflow-hidden py-1.5 sm:py-2">
-                        <div className={`scout-film-row flex w-max gap-2 sm:gap-3 ${row === 1 ? "scout-film-row-reverse" : ""}`}>
-                           {[0, 1].map((copy) => (
-                              <div key={copy} className="flex shrink-0 gap-2 sm:gap-3" aria-hidden={copy === 1}>
+                     <div
+                        key={row}
+                        role="group"
+                        aria-label={`Scout photo row ${row + 1}`}
+                        tabIndex={0}
+                        className="scout-filmstrip scrollbar-thin overflow-x-auto py-1.5 focus-visible:outline-gold sm:py-2"
+                     >
+                        <div className={`scout-film-row flex w-max ${row === 1 ? "scout-film-row-reverse" : ""}`}>
+                           {[false, true].map((copy) => (
+                              <div key={String(copy)} aria-hidden={copy || undefined} className={`shrink-0 gap-2 pr-2 sm:gap-3 sm:pr-3 ${copy ? "scout-film-copy" : "flex"}`}>
                                  {rowPhotos.map(({ photo, index }) => (
                                     <button
-                                       key={`${row}-${copy}-${photo.year}-${index}`}
+                                       key={`${photo.url}-${index}`}
                                        type="button"
+                                       tabIndex={copy ? -1 : undefined}
+                                       onMouseDown={copy ? (event) => event.preventDefault() : undefined}
                                        onClick={() => openLightbox(index)}
                                        aria-label={`Open Scout memory from ${photo.year}`}
-                                       tabIndex={copy === 1 ? -1 : 0}
-                                       className={`group relative h-32 w-40 shrink-0 overflow-hidden border border-elden-gold/40 bg-elden-dark shadow-[0_0_12px_rgba(218,165,32,0.16)] transition-all duration-300 hover:z-20 hover:scale-105 hover:border-elden-gold hover:shadow-[0_0_24px_rgba(218,165,32,0.45)] sm:h-44 sm:w-56 ${
-                                          index % 7 === 0 ? "-rotate-1 sm:w-64" : index % 5 === 0 ? "rotate-1 sm:w-48" : ""
-                                       }`}
+                                       className={`group relative h-32 w-40 shrink-0 overflow-hidden border border-elden-gold/40 bg-elden-dark hover:border-elden-gold focus-visible:border-elden-gold sm:h-44 sm:w-56 ${index % 7 === 0 ? "-rotate-1 sm:w-64" : index % 5 === 0 ? "rotate-1 sm:w-48" : ""}`}
                                     >
-                                       {!loadedImages.has(index) && (
-                                          <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-elden-gold/5 via-elden-gold/10 to-elden-gold/5" />
-                                       )}
                                        <img
-                                          src={photo.url}
+                                          src={scoutPreviews.get(photo.url) ?? photo.url}
                                           alt={`Scout memory from ${photo.year}`}
                                           loading="lazy"
+                                          decoding="async"
                                           draggable={false}
-                                          onLoad={() => handleImageLoad(index)}
-                                          className={`h-full w-full select-none object-cover transition-all duration-500 group-hover:scale-110 ${
-                                             loadedImages.has(index) ? "opacity-100" : "opacity-0"
-                                          }`}
+                                          className="h-full w-full select-none object-cover"
                                        />
-                                       <div className="absolute inset-0 bg-gradient-to-t from-elden-dark/85 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                                       <div className="absolute inset-0 bg-gradient-to-t from-elden-dark/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
                                           <span className="absolute bottom-2 left-2 font-cinzel text-xs text-gold">{photo.year}</span>
                                        </div>
                                     </button>

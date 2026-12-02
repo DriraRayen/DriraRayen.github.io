@@ -1,11 +1,8 @@
 import { useEffect, useState } from "react";
-import FloatingRunes from "@/components/portfolio/FloatingRunes";
-import MysticalFog from "@/components/portfolio/MysticalFog";
 import HeroSection from "@/components/portfolio/HeroSection";
 import AboutSection from "@/components/portfolio/AboutSection";
 import ProjectsSection from "@/components/portfolio/ProjectsSection";
 import SkillsSection from "@/components/portfolio/SkillsSection";
-import GallerySection from "@/components/portfolio/GallerySection";
 import CertificatesSection from "@/components/portfolio/CertificatesSection";
 import TimelineSection from "@/components/portfolio/TimelineSection";
 import ContactSection from "@/components/portfolio/ContactSection";
@@ -51,8 +48,19 @@ const SECRET_QUESTS: SecretQuest[] = [
    },
 ];
 
+const dismissHintClassName = "mt-3 rounded-sm font-garamond text-sm text-gold-light/75 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
+const activeSectionOffset = 150;
+
+const scrollToSection = (sectionId: string) => {
+   const section = document.getElementById(sectionId);
+   if (!section) return;
+
+   const top = section.getBoundingClientRect().top + window.scrollY - 80;
+   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+   window.scrollTo({ top, behavior: reducedMotion ? "instant" : "smooth" });
+};
+
 const Index = () => {
-   const [isVisible, setIsVisible] = useState(false);
    const [isScrolled, setIsScrolled] = useState(false);
    const [activeSection, setActiveSection] = useState("hero");
    const [showEldenRing, setShowEldenRing] = useState(false);
@@ -74,6 +82,37 @@ const Index = () => {
       }
    });
    const [questNotification, setQuestNotification] = useState<SecretQuest | null>(null);
+
+   const dismissNotifications = () => {
+      setNotification(null);
+      setQuestNotification(null);
+   };
+
+   useEffect(() => {
+      const handleSectionShortcut = (event: KeyboardEvent) => {
+         const key = event.key.toLowerCase();
+         if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || (key !== "e" && key !== "a")) return;
+         if (event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.closest("input, textarea, select"))) return;
+
+         if (notification || questNotification) {
+            if (key === "e") dismissNotifications();
+            return;
+         }
+
+         if (mobileMenuOpen || showAchievements || showEldenRing || showSecretQuests || document.querySelector('[role="dialog"], dialog[open]')) return;
+
+         const sections = Array.from(document.querySelectorAll<HTMLElement>("main > section[id]"));
+         const firstSectionBelow = sections.findIndex((section) => section.getBoundingClientRect().top > activeSectionOffset);
+         const currentIndex = firstSectionBelow === -1 ? sections.length - 1 : firstSectionBelow - 1;
+         const destination = sections[currentIndex + (key === "a" ? -1 : 1)];
+         if (!destination) return;
+
+         soundEffects.playNavClick();
+         scrollToSection(destination.id);
+      };
+      window.addEventListener("keydown", handleSectionShortcut);
+      return () => window.removeEventListener("keydown", handleSectionShortcut);
+   }, [mobileMenuOpen, notification, questNotification, showAchievements, showEldenRing, showSecretQuests]);
 
    const markQuestComplete = (questId: "tarnished" | "legacy" | "inspiration") => {
       const quest = SECRET_QUESTS.find((q) => q.id === questId);
@@ -97,92 +136,91 @@ const Index = () => {
    }, [questNotification]);
 
    useEffect(() => {
-      setIsVisible(true);
       document.documentElement.classList.add("scroll-smooth");
 
-      const handleScroll = () => {
-         setIsScrolled(window.scrollY > 50);
-         setShowBackToTop(window.scrollY > 500);
+      const sections = document.querySelectorAll("main > section[id]");
+      let observer: IntersectionObserver | undefined;
+      let navScrolled = false;
+      let backToTopVisible = false;
 
-         // Parallax effect
-         const parallaxSlow = document.querySelector(
-            ".parallax-slow"
-         ) as HTMLElement;
-         const parallaxFast = document.querySelector(
-            ".parallax-fast"
-         ) as HTMLElement;
-
-         if (parallaxSlow) {
-            parallaxSlow.style.transform = `translateY(${
-               window.scrollY * 0.5
-            }px)`;
-         }
-         if (parallaxFast) {
-            parallaxFast.style.transform = `translateY(${
-               window.scrollY * 0.3
-            }px)`;
-         }
-
-         // Track active section
-         const sections = [
-            "hero",
-            "about",
-            "internships",
-            "projects",
-            "skills",
-            "certificates",
-            "timeline",
-            "scouts",
-            "ieee-gallery",
-            "dispatch",
-            "contact",
-         ];
-         for (const sectionId of sections) {
-            const element = document.getElementById(sectionId);
-            if (element) {
-               const rect = element.getBoundingClientRect();
-               if (rect.top <= 150 && rect.bottom >= 150) {
-                  setActiveSection(sectionId);
-                  break;
-               }
+      const observeActiveSection = () => {
+         if (!("IntersectionObserver" in window)) return;
+         observer?.disconnect();
+         const marker = Math.min(activeSectionOffset, window.innerHeight - 1);
+         const bottom = window.innerHeight - marker - 1;
+         observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+               if (entry.isIntersecting) setActiveSection(entry.target.id);
             }
+         }, { rootMargin: `-${marker}px 0px -${bottom}px 0px` });
+         sections.forEach((section) => observer?.observe(section));
+      };
+
+      const updateScrollControls = () => {
+         const position = window.scrollY;
+         if (navScrolled !== (position > 50)) {
+            navScrolled = position > 50;
+            setIsScrolled(navScrolled);
+         }
+         if (backToTopVisible !== (position > 500)) {
+            backToTopVisible = position > 500;
+            setShowBackToTop(backToTopVisible);
          }
       };
 
-      window.addEventListener("scroll", handleScroll);
-      handleScroll(); // Check initial position
-      return () => window.removeEventListener("scroll", handleScroll);
+      observeActiveSection();
+      updateScrollControls();
+      window.addEventListener("scroll", updateScrollControls, { passive: true });
+      window.addEventListener("resize", observeActiveSection);
+      return () => {
+         observer?.disconnect();
+         window.removeEventListener("scroll", updateScrollControls);
+         window.removeEventListener("resize", observeActiveSection);
+         document.documentElement.classList.remove("scroll-smooth");
+      };
    }, []);
 
    useEffect(() => {
-      const sectionsToReveal = Array.from(
-         document.querySelectorAll<HTMLElement>("main > section:not(#hero)")
-      );
-
       if (!("IntersectionObserver" in window)) return;
 
-      const observer = new IntersectionObserver(
-         (entries) => {
-            entries.forEach((entry) => {
-               if (entry.isIntersecting) {
-                  entry.target.classList.add("is-revealed");
-                  observer.unobserve(entry.target);
-               }
-            });
-         },
-         { threshold: 0.12, rootMargin: "0px 0px -5% 0px" }
-      );
+      const titles = Array.from(document.querySelectorAll("main > section:not(#scouts, #ieee-gallery)"))
+         .map((section) => section.querySelector<HTMLElement>("h1, h2"))
+         .filter((title) => title !== null);
+      const content = document.querySelectorAll<HTMLElement>("main > section [data-section-reveal]");
+      const revealTargets = [...titles, ...content];
+      const dividers = document.querySelectorAll("main .grace-divider");
 
-      sectionsToReveal.forEach((section) => {
-         section.classList.add("scroll-reveal");
-         observer.observe(section);
+      const observer = new IntersectionObserver((entries) => {
+         const revealCounts = new Map<Element, number>();
+
+         for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const target = entry.target as HTMLElement;
+            observer.unobserve(target);
+
+            if (target.matches(".grace-divider")) {
+               target.classList.add("grace-divider-enter");
+               continue;
+            }
+
+            const section = target.closest("section");
+            if (!section) continue;
+            const index = revealCounts.get(section) ?? 0;
+            revealCounts.set(section, index + 1);
+            target.style.setProperty("--section-reveal-delay", `${Math.min(index, 4) * 65}ms`);
+            target.classList.add("section-reveal-active");
+         }
       });
+      revealTargets.forEach((target) => observer.observe(target));
+      dividers.forEach((divider) => observer.observe(divider));
 
       return () => {
          observer.disconnect();
-         sectionsToReveal.forEach((section) =>
-            section.classList.remove("scroll-reveal", "is-revealed")
-         );
+         revealTargets.forEach((target) => {
+            target.classList.remove("section-reveal-active");
+            target.style.removeProperty("--section-reveal-delay");
+         });
+         dividers.forEach((divider) => divider.classList.remove("grace-divider-enter"));
       };
    }, []);
 
@@ -231,16 +269,6 @@ const Index = () => {
       return () => window.removeEventListener("keydown", closeMenu);
    }, [mobileMenuOpen]);
 
-   const scrollToSection = (sectionId: string) => {
-      const element = document.getElementById(sectionId);
-      if (element) {
-         const yOffset = -80; // Account for fixed nav
-         const y =
-            element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-         window.scrollTo({ top: y, behavior: "smooth" });
-      }
-   };
-
    const sections = [
       { id: "hero", label: "Home" },
       { id: "about", label: "About" },
@@ -263,6 +291,11 @@ const Index = () => {
 
    const hideProjectOverlays = activeSection === "projects" ? "max-md:hidden" : "";
 
+   const handleCvDownload = () => {
+      soundEffects.playRecordAcquired();
+      setNotification("cv");
+   };
+
    return (
       <div className="relative min-h-screen bg-elden-dark overflow-hidden">
          {notification && (
@@ -284,29 +317,17 @@ const Index = () => {
                         ? "Your dispatch has reached the Lands Between."
                         : "Your journey may now be studied across the Lands Between."}
                   </p>
+                  <button type="button" onClick={dismissNotifications} aria-keyshortcuts="E" className={dismissHintClassName}>
+                     Press <kbd className="rounded border border-elden-gold/50 px-1.5">E</kbd> to dismiss
+                  </button>
                </div>
             </div>
          )}
-         {/* Mystical atmospheric effects with parallax */}
-         <div className="parallax-slow">
-            <FloatingRunes />
-         </div>
-         <div className="parallax-fast">
-            <MysticalFog />
-         </div>
-         <div className="pointer-events-none fixed inset-0 z-[1] overflow-hidden" aria-hidden="true">
-            <span className="gold-mote gold-mote-one" />
-            <span className="gold-mote gold-mote-two" />
-            <span className="gold-mote gold-mote-three" />
-            <span className="gold-mote gold-mote-four" />
-            <span className="gold-mote gold-mote-five" />
-         </div>
-
          {/* Enhanced Professional Navigation Bar */}
          <nav
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
                isScrolled
-                  ? "bg-elden-dark/98 backdrop-blur-lg border-b border-elden-gold/30 shadow-2xl"
+                  ? "bg-elden-dark border-b border-elden-gold/30 shadow-2xl"
                   : "bg-transparent"
             }`}
          >
@@ -441,13 +462,10 @@ const Index = () => {
             )}
          </nav>
 
-         <main
-            className={`relative z-[2] transition-opacity duration-1000 ${
-               isVisible ? "opacity-100" : "opacity-0"
-            }`}
-         >
+         <main className="relative z-[2]">
             <HeroSection
                isTarnished={isTarnished}
+               onCvDownload={handleCvDownload}
                onToggleTarnished={() => {
                   soundEffects.playTarnishedToggle();
                   setIsTarnished((current) => {
@@ -473,12 +491,7 @@ const Index = () => {
                   setNotification("message");
                }}
             />
-            <ContactSection
-               onCvDownload={() => {
-                  soundEffects.playRecordAcquired();
-                  setNotification("cv");
-               }}
-            />
+            <ContactSection onCvDownload={handleCvDownload} />
          </main>
 
          {/* Enhanced Professional Footer */}
@@ -598,6 +611,9 @@ const Index = () => {
                   <p className="mt-1 font-garamond text-xs text-elden-gold/75">
                      Marked in your chronicle • {completedQuests.length}/{SECRET_QUESTS.length} completed
                   </p>
+                  <button type="button" onClick={dismissNotifications} aria-keyshortcuts="E" className={dismissHintClassName}>
+                     Press <kbd className="rounded border border-elden-gold/50 px-1.5">E</kbd> to dismiss
+                  </button>
                   {/* Subtle downward pointer to the scroll icon button */}
                   <div className="absolute -bottom-2 left-5 h-0 w-0 border-x-8 border-x-transparent border-t-8 border-t-elden-gold/80" />
                </div>
@@ -746,25 +762,31 @@ const Index = () => {
          {/* Back to Top Button */}
          {showBackToTop && (
             <button
+               type="button"
                onClick={() => {
                   soundEffects.playGrace();
+                  document.querySelector<HTMLElement>("#hero h1")?.focus({ preventScroll: true });
                   scrollToSection("hero");
                }}
-               className={`fixed bottom-8 right-8 z-40 p-4 bg-elden-gold/20 hover:bg-elden-gold/30 border-2 border-elden-gold/50 hover:border-gold rounded-full shadow-lg shadow-gold/20 hover:shadow-gold/40 transition-all duration-300 hover:scale-110 group animate-fadeIn ${hideProjectOverlays}`}
                aria-label="Back to top"
+               className="group fixed bottom-[calc(env(safe-area-inset-bottom)+0.875rem)] right-[calc(env(safe-area-inset-right)+0.875rem)] z-40 grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold motion-safe:animate-[back-to-top-enter_180ms_ease-out] sm:bottom-6 sm:right-6 sm:h-20 sm:w-20"
             >
-               <svg
-                  className="w-6 h-6 text-gold group-hover:text-gold-light transition-colors"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-               >
-                  <path
-                     strokeLinecap="round"
-                     strokeLinejoin="round"
-                     strokeWidth={2}
-                     d="M5 10l7-7m0 0l7 7m-7-7v18"
-                  />
+               <svg aria-hidden="true" viewBox="0 0 80 80" className="pointer-events-none absolute inset-0 h-full w-full motion-safe:animate-[back-to-top-orbit_24s_linear_infinite]">
+                  <path id="back-to-top-letter-path" d="M 40 40 m -28 0 a 28 28 0 1 1 56 0 a 28 28 0 1 1 -56 0" fill="none" />
+                  <g className="fill-current font-sans font-bold [paint-order:stroke_fill]" fontSize="9.5" stroke="#08090d" strokeWidth="2.6" strokeLinejoin="round">
+                     <text><textPath href="#back-to-top-letter-path" startOffset="25%" textAnchor="middle" textLength="73" lengthAdjust="spacing">GO TO TOP</textPath></text>
+                     <text><textPath href="#back-to-top-letter-path" startOffset="75%" textAnchor="middle" textLength="73" lengthAdjust="spacing">GO TO TOP</textPath></text>
+                  </g>
+               </svg>
+               <svg aria-hidden="true" viewBox="0 0 32 36" className="h-8 w-8 drop-shadow-[0_2px_2px_#08090d] motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 sm:h-9 sm:w-9">
+                  <defs>
+                     <linearGradient id="back-to-top-arrow-gold" x1="0" x2="1" y1="0" y2="1">
+                        <stop stopColor="#fff1bd" />
+                        <stop offset="1" stopColor="#d9a93b" />
+                     </linearGradient>
+                  </defs>
+                  <path d="M16 2 29 17l-9-3v14l-4 6-4-6V14l-9 3L16 2Z" fill="url(#back-to-top-arrow-gold)" stroke="#08090d" strokeWidth="2" strokeLinejoin="round" />
+                  <path d="M16 6v22" fill="none" stroke="#fff2be" strokeOpacity="0.8" strokeLinecap="round" />
                </svg>
             </button>
          )}

@@ -24,7 +24,7 @@ All colors MUST be HSL.
       --secondary-foreground: 45 100% 88%;
 
       --muted: 220 15% 20%;
-      --muted-foreground: 45 25% 68%;
+      --muted-foreground: 45 25% 76%;
 
       --accent: 45 100% 55%;
       --accent-foreground: 220 20% 8%;
@@ -114,7 +114,7 @@ All colors MUST be HSL.
       --secondary-foreground: 45 100% 85%;
 
       --muted: 220 15% 18%;
-      --muted-foreground: 45 20% 65%;
+      --muted-foreground: 45 20% 74%;
 
       --accent: 45 100% 50%;
       --accent-foreground: 220 20% 8%;
@@ -196,6 +196,14 @@ All colors MUST be HSL.
 }
 
 @layer utilities {
+   .section-intro {
+      max-inline-size: 58ch;
+      margin-inline: auto;
+      color: hsl(var(--muted-foreground));
+      font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.25rem);
+      line-height: 1.55;
+   }
+
    .text-gold {
       color: hsl(var(--elden-gold));
    }
@@ -282,23 +290,34 @@ All colors MUST be HSL.
       animation: spin 8s linear infinite;
    }
 
-   .scout-film-row {
-      animation: scout-film-cut 200s linear infinite;
-      will-change: transform;
+   .scout-filmstrip {
+      overscroll-behavior-inline: contain;
    }
 
-   .scout-film-row-reverse {
-      animation-direction: reverse;
-      animation-duration: 230s;
-   }
+   .scout-film-copy { display: none; }
 
    @keyframes scout-film-cut {
-      from {
-         transform: translateX(0);
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+   }
+
+   @media (prefers-reduced-motion: no-preference) {
+      .scout-filmstrip { overflow-x: hidden; }
+      .scout-film-copy { display: flex; }
+
+      .scout-film-row { animation: scout-film-cut 200s linear infinite paused; }
+      .scout-film-row-reverse { animation-duration: 230s; animation-direction: reverse; }
+
+      .scout-film[data-in-view="true"][data-paused="false"] .scout-film-row {
+         animation-play-state: running;
+         will-change: transform;
       }
-      to {
-         transform: translateX(calc(-50% - 0.375rem));
-      }
+
+      .scout-filmstrip:has(:focus-visible), .scout-filmstrip:focus-visible { overflow-x: auto; }
+      .scout-filmstrip:has(:focus-visible) .scout-film-row,
+      .scout-filmstrip:focus-visible .scout-film-row { animation: none; }
+      .scout-filmstrip:has(:focus-visible) .scout-film-copy,
+      .scout-filmstrip:focus-visible .scout-film-copy { display: none; }
    }
 
    @keyframes float {
@@ -551,13 +570,34 @@ All colors MUST be HSL.
       background: hsl(45 100% 62% / 0.9);
    }
 
-   /* Parallax layers */
-   .parallax-slow {
-      transform: translateZ(-1px) scale(2);
+   .floating-runes > span {
+      position: absolute;
+      top: 0;
+      color: hsl(var(--elden-gold) / 0.16);
+      font-size: clamp(1rem, 2.2vw, 1.75rem);
+      animation: rune-drift linear infinite;
    }
 
-   .parallax-fast {
-      transform: translateZ(-2px) scale(3);
+   #hero .floating-runes { position: absolute; }
+
+   @keyframes rune-drift {
+      from { transform: translate3d(0, -3rem, 0) rotate(-18deg); opacity: 0; }
+      15%, 85% { opacity: 1; }
+      to { transform: translate3d(1.25rem, 100vh, 0) rotate(38deg); opacity: 0; }
+   }
+
+   .mystical-fog {
+      background:
+         radial-gradient(ellipse at 30% 30%, hsl(220 20% 22% / 0.1), transparent 64%),
+         radial-gradient(ellipse at 75% 78%, hsl(45 100% 62% / 0.025), transparent 48%);
+   }
+
+   @media (max-width: 767px) {
+      .floating-runes > span:nth-child(even) { display: none; }
+   }
+
+   @media (prefers-reduced-motion: reduce) {
+      .floating-runes { display: none; }
    }
 
    /* Custom cursor styles */
@@ -765,7 +805,6 @@ All colors MUST be HSL.
       isolation: isolate;
    }
 
-   .grace-divider::after,
    .hero-divider::after {
       position: absolute;
       z-index: 1;
@@ -777,10 +816,6 @@ All colors MUST be HSL.
       pointer-events: none;
       background: linear-gradient(90deg, transparent, hsl(var(--elden-gold-light) / 0.9), transparent);
       opacity: 0;
-   }
-
-   .scroll-reveal.is-revealed .grace-divider::after {
-      animation: grace-glint 1.4s ease-out 300ms both;
    }
 
    .hero-divider::after {
@@ -797,7 +832,6 @@ All colors MUST be HSL.
    .hero-erdtree-glow {
       z-index: 0;
       background: radial-gradient(ellipse 40% 45% at 72% 38%, hsl(var(--elden-gold) / 0.16), transparent 75%);
-      mix-blend-mode: screen;
       animation: erdtree-breathe 14s ease-in-out infinite alternate;
    }
 
@@ -837,8 +871,7 @@ All colors MUST be HSL.
       .hero-erdtree-glow,
       .hero-divider::after,
       .portrait-frame.is-tarnished .portrait-awakening,
-      .about-edge-toggle-intro,
-      .scroll-reveal.is-revealed .grace-divider::after {
+      .about-edge-toggle-intro {
          animation: none;
       }
 
@@ -852,32 +885,199 @@ All colors MUST be HSL.
       .portrait-frame.is-tarnished .portrait-tarnished { transform: none; }
    }
 
-   .scroll-reveal {
-      opacity: 0;
-      transform: translateY(28px);
-      filter: blur(4px);
-      transition:
-         opacity 900ms ease,
-         transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1),
-         filter 900ms ease;
-      will-change: opacity, transform, filter;
+   .section-surface {
+      background-image: linear-gradient(
+         to bottom,
+         hsl(var(--elden-dark-light) / 0),
+         hsl(var(--elden-dark-light) / 0.3) 6rem,
+         hsl(var(--elden-dark-light) / 0.3) calc(100% - 6rem),
+         hsl(var(--elden-dark-light) / 0)
+      );
    }
 
-   .scroll-reveal.is-revealed {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-      will-change: auto;
+   @keyframes grace-divider-extend {
+      from { transform: scaleX(0.07); }
+      to { transform: scaleX(1); }
    }
 
-   @media (prefers-reduced-motion: reduce) {
-      .scroll-reveal,
-      .scroll-reveal.is-revealed {
-         opacity: 1;
-         transform: none;
-         filter: none;
-         transition: none;
-         will-change: auto;
+   @keyframes back-to-top-enter {
+      from { opacity: 0; translate: 0 5px; }
+      to { opacity: 1; translate: 0 0; }
+   }
+
+   @keyframes back-to-top-orbit {
+      to { transform: rotate(360deg); }
+   }
+
+   @keyframes hero-title-glow {
+      from { opacity: 0.15; scale: 0.96; }
+      50% { text-shadow: 0 0 24px hsl(var(--elden-gold) / 0.75); }
+      to { opacity: 1; scale: 1; }
+   }
+
+   @keyframes about-title-unfold {
+      from { opacity: 0; clip-path: inset(0 48%); }
+      to { opacity: 1; clip-path: inset(0); }
+   }
+
+   @keyframes experience-title-arrive {
+      from { opacity: 0; translate: -28px 0; }
+      to { opacity: 1; translate: 0 0; }
+   }
+
+   @keyframes projects-title-wipe {
+      from { clip-path: inset(0 100% 0 0); }
+      to { clip-path: inset(0); }
+   }
+
+   @keyframes skills-title-focus {
+      from { opacity: 0; scale: 0.8; }
+      65% { scale: 1.06; }
+      to { opacity: 1; scale: 1; }
+   }
+
+   @keyframes certificates-title-stamp {
+      from { opacity: 0; scale: 1.22; }
+      65% { scale: 0.97; }
+      to { opacity: 1; scale: 1; }
+   }
+
+   @keyframes dispatch-reveal {
+      from { opacity: 0; translate: 0 16px; }
+      to { opacity: 1; translate: 0 0; }
+   }
+
+   @keyframes ieee-section-reveal {
+      from { opacity: 0; translate: 0 28px; filter: blur(4px); }
+      to { opacity: 1; translate: 0 0; filter: blur(0); }
+   }
+
+   @keyframes ieee-divider-glint {
+      0% { opacity: 0; transform: translateX(0); }
+      20% { opacity: 0.8; }
+      100% { opacity: 0; transform: translateX(583.33%); }
+   }
+
+   .ieee-collage-card { box-shadow: 0 0 22px hsl(var(--elden-gold) / 0.28); }
+
+   @media (hover: hover) and (pointer: fine) {
+      .ieee-collage-card:hover {
+         z-index: 60;
+         border-color: hsl(var(--elden-gold));
       }
+   }
+
+   @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+      .ieee-collage-card { transition: transform 500ms ease-out, box-shadow 500ms ease-out, border-color 500ms ease-out; }
+      .ieee-collage-card > img { transition: transform 700ms ease-out; }
+
+      .ieee-collage-card:hover {
+         --tw-rotate: 0deg;
+         --tw-scale-x: 1.14;
+         --tw-scale-y: 1.14;
+         box-shadow: 0 0 42px hsl(var(--elden-gold) / 0.7);
+      }
+
+      .ieee-collage-card:hover > img { transform: scale(1.05); }
+   }
+
+   @keyframes summoning-reveal {
+      from { opacity: 0; translate: var(--summoning-offset, 0px) 0; scale: 0.97; }
+      to { opacity: 1; translate: 0 0; scale: 1; }
+   }
+
+   @keyframes timeline-entry-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+   }
+
+   @keyframes timeline-entry-from-marker {
+      from { opacity: 0; translate: var(--timeline-entry-offset) 0; }
+      to { opacity: 1; translate: 0 0; }
+   }
+
+   @keyframes timeline-marker-pulse {
+      from { opacity: 0.9; transform: scale(0.8); }
+      to { opacity: 0; transform: scale(2.2); }
+   }
+
+   @keyframes timeline-card-highlight {
+      from { opacity: 1; transform: scaleX(0); }
+      65% { opacity: 1; transform: scaleX(1); }
+      to { opacity: 0; transform: scaleX(1); }
+   }
+
+   @media (prefers-reduced-motion: no-preference) {
+      #hero { --section-entrance: hero-title-glow; }
+      #about { --section-entrance: about-title-unfold; }
+      #internships { --section-entrance: experience-title-arrive; }
+      #projects { --section-entrance: projects-title-wipe; }
+      #skills { --section-entrance: skills-title-focus; }
+      #certificates { --section-entrance: certificates-title-stamp; }
+      #timeline { --section-entrance: timeline-entry-fade; }
+      #dispatch { --section-entrance: dispatch-reveal; }
+      #contact { --section-entrance: summoning-reveal; }
+      #contact [data-section-reveal]:first-child { --summoning-offset: -22px; }
+      #contact [data-section-reveal]:last-child { --summoning-offset: 22px; }
+
+      .section-reveal-active {
+         animation: var(--section-entrance, none) 480ms ease-out var(--section-reveal-delay, 0ms) backwards;
+      }
+
+      .ieee-reveal-pending { opacity: 0; }
+      .ieee-reveal-enter { animation: ieee-section-reveal 900ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+      .ieee-divider { position: relative; overflow: hidden; }
+
+      .ieee-reveal-enter .ieee-divider::after {
+         content: "";
+         position: absolute;
+         top: 50%;
+         left: -30%;
+         width: 24%;
+         height: 1px;
+         pointer-events: none;
+         opacity: 0;
+         background: linear-gradient(90deg, transparent, hsl(var(--elden-gold-light) / 0.9), transparent);
+         animation: ieee-divider-glint 1.4s ease-out 300ms;
+      }
+
+
+      .timeline-entry-visible :is(.timeline-entry-card, .timeline-entry-photos) {
+         --timeline-entry-offset: -26px;
+         animation: timeline-entry-from-marker 520ms cubic-bezier(0.2, 0.7, 0.25, 1) var(--timeline-entry-delay) backwards;
+      }
+
+      @media (min-width: 768px) {
+         .timeline-entry-visible .timeline-entry-card { --timeline-entry-offset: 34px; }
+      }
+
+      .timeline-entry-visible .timeline-entry-ring {
+         animation: timeline-marker-pulse 550ms ease-out var(--timeline-entry-delay);
+      }
+
+      .timeline-entry-visible .timeline-entry-card::after {
+         content: "";
+         position: absolute;
+         inset: -1px 0 auto;
+         height: 3px;
+         pointer-events: none;
+         opacity: 0;
+         background: linear-gradient(90deg, hsl(var(--elden-gold-light)), transparent);
+         transform-origin: right;
+         animation: timeline-card-highlight 620ms ease-out var(--timeline-entry-delay);
+      }
+
+      @media (max-width: 767px) {
+         .timeline-entry-visible .timeline-entry-card::after { transform-origin: left; }
+      }
+
+      .grace-divider-enter > :first-child { transform-origin: right; }
+      .grace-divider-enter > :last-child { transform-origin: left; }
+
+      .grace-divider-enter > :is(:first-child, :last-child) {
+         animation: grace-divider-extend 600ms ease-out;
+      }
+
    }
 }
