@@ -81,7 +81,7 @@ const ProjectsSection = () => {
                )}
             </div>
 
-            <div data-section-reveal ref={showcase} id="project-showcase" className="scroll-mt-24">
+            <div ref={showcase} id="project-showcase" className="scroll-mt-24">
                <p className="sr-only" role="status">{project.title} selected</p>
                <FeaturedProject key={project.title} project={project} icon={getIcon(project.icon)} highlightSelection={selection !== null} />
             </div>
@@ -95,7 +95,7 @@ const ProjectsSection = () => {
                         const Icon = getIcon(item.icon);
                         const cover = item.screenshots?.[0];
                         return (
-                           <li data-section-reveal key={item.title} className="min-w-0">
+                           <li key={item.title} className="min-w-0">
                               <button
                                  type="button"
                                  className="project-inventory-item"

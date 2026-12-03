@@ -20,7 +20,7 @@
     "company": "SOTUPUB",
     "period": "February - May 2026",
     "location": "Sousse, Tunisia",
-    "description": "Designed and developed an intelligent management system for money transfer agencies.",
+    "description": "Built a management system for money transfer agencies with fraud detection and predictive analytics. Its end-to-end agentic AI workflow uses three models, with a RAG-enabled LLM generating the final output.",
     "skills": ["Next.js", "Nest.js", "PostgreSQL", "Redis", "Python", "Neo4j", "Docker"]
   }
 ]

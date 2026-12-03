@@ -30,7 +30,7 @@ const TimelinePhotoViewer = ({ title, photos }: TimelinePhotoViewerProps) => (
                   <img
                      key={photo.src}
                      src={photo.src}
-                     alt={`${title}, photo ${index + 1}`}
+                     alt={photo.isLogo ? `${title} logo` : `${title}, photo ${index + 1}`}
                      loading="lazy"
                      decoding="async"
                      className="aspect-[4/3] w-full border border-elden-gold/30 bg-black/20 object-contain"

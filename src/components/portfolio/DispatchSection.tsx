@@ -1,6 +1,7 @@
 import emailjs from "@emailjs/browser";
 import { FormEvent, useState } from "react";
 import { Mail, MessageSquare, ScrollText, Send, Sparkles } from "lucide-react";
+import { contactEmail } from "@/lib/content";
 
 interface DispatchSectionProps {
    onMessageSent: () => void;
@@ -9,7 +10,6 @@ interface DispatchSectionProps {
 const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
    const [form, setForm] = useState({ email: "", subject: "", message: "" });
    const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-   const [errorMessage, setErrorMessage] = useState("");
    const completedFields = [
       form.email.trim().length > 0,
       form.subject.trim().length > 0,
@@ -19,44 +19,35 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
 
    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
+      if (status === "sending") return;
       setStatus("sending");
-      setErrorMessage("");
       try {
-         const response = await emailjs.send(
+         await emailjs.send(
             "service_q65hw71",
             "template_nn6i2lk",
             {
-               to_email: "rayen.drira@outlook.com",
-               from_email: form.email,
-               reply_to: form.email,
-               subject: form.subject,
-               message: form.message,
+               to_email: contactEmail,
+               from_email: form.email.trim(),
+               reply_to: form.email.trim(),
+               subject: form.subject.trim(),
+               message: form.message.trim(),
             },
             { publicKey: "YNBZOQs2BpPDmlNQ4" }
          );
-         if (response.status !== 200) {
-            throw new Error(response.text || `EmailJS returned status ${response.status}`);
-         }
-         setForm({ email: "", subject: "", message: "" });
-         setStatus("sent");
-         onMessageSent();
       } catch (error) {
          console.error("Failed to send contact email:", error);
-         const emailError = error as { status?: number; text?: string; message?: string };
-         const details = emailError.text || emailError.message;
-         setErrorMessage(
-            details
-               ? `${emailError.status ? `(${emailError.status}) ` : ""}${details}`
-               : "EmailJS rejected the request. Please check the service and template configuration."
-         );
          setStatus("error");
+         return;
       }
+      setForm({ email: "", subject: "", message: "" });
+      setStatus("sent");
+      onMessageSent();
    };
 
    return (
       <section
          id="dispatch"
-         className="section-surface relative py-24 px-4 md:px-8 lg:px-16"
+         className="section-surface relative scroll-mt-16 py-24 px-4 md:px-8 lg:px-16"
       >
          <div className="max-w-4xl mx-auto">
             <div className="text-center mb-10">
@@ -100,6 +91,7 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                      <input
                         type="email"
                         required
+                        readOnly={status === "sending"}
                         name="from_email"
                         value={form.email}
                         onChange={(event) => setForm({ ...form, email: event.target.value })}
@@ -115,6 +107,7 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                      <input
                         type="text"
                         required
+                        readOnly={status === "sending"}
                         name="subject"
                         value={form.subject}
                         onChange={(event) => setForm({ ...form, subject: event.target.value })}
@@ -129,6 +122,7 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                         </span>
                      <textarea
                         required
+                        readOnly={status === "sending"}
                         name="message"
                         rows={5}
                         value={form.message}
@@ -157,9 +151,12 @@ const DispatchSection = ({ onMessageSent }: DispatchSectionProps) => {
                            {status === "sending" ? "Sending..." : "Embark Dispatch"}
                         </button>
                      </div>
+                     {status === "sent" && (
+                        <p role="status" className="text-center font-garamond text-gold-light">Your message was sent.</p>
+                     )}
                      {status === "error" && (
-                        <p role="alert" className="font-garamond text-sm text-red-300">
-                           The message could not be sent. {errorMessage}
+                        <p role="alert" className="text-center font-garamond text-red-300">
+                           The form could not send your message. Your draft is still here. Please try again.
                         </p>
                      )}
                </form>

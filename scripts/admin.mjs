@@ -15,6 +15,7 @@ const datasets = ["skills", "certificates", "projects", "timeline", "education",
 const projectIcons = new Set(["Brain", "CalendarDays", "CircuitBoard", "Film", "Filter", "HeartPulse", "Lock", "MessageSquare", "Network", "ShoppingCart"]);
 const timelineIcons = new Set(["Calendar", "Briefcase", "GraduationCap", "Trophy", "Users", "Palette", "Flag"]);
 const eventCategories = new Set(["ieee", "other"]);
+const eventTopics = new Map([["security", "Security"], ["ai", "AI"]]);
 const maxPhotoBytes = 5 * 1024 * 1024;
 const maxPhotos = 6;
 let writeQueue = Promise.resolve();
@@ -29,6 +30,7 @@ button{cursor:pointer;background:#9a792b;color:#17130d;font-weight:bold}.hint{co
 .event-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 #event-form label{display:grid;gap:5px}#event-form textarea{box-sizing:border-box;min-height:90px;padding:10px;font:inherit}
 #event-form input,#event-form select{margin:0;min-width:0}#event-form .event-actions{margin-top:14px}
+#event-form .event-topics{margin:12px 0;border:1px solid #9a792b;border-radius:5px}#event-form .event-topics label{display:inline-flex;align-items:center;margin-right:16px}
 #event-preview{border:1px solid #9a792b;border-radius:6px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
 #event-preview-photos{display:flex;gap:8px;flex-wrap:wrap}#event-preview-photos img{width:110px;aspect-ratio:4/3;object-fit:cover}
 </style></head><body>
@@ -39,11 +41,12 @@ button{cursor:pointer;background:#9a792b;color:#17130d;font-weight:bold}.hint{co
   <div class="event-fields">
     <label>Event title<input name="title" required maxlength="120"></label>
     <label>Event date<input name="date" type="date" required></label>
-    <label>Category<select name="category"><option value="other">Other Events</option><option value="ieee">IEEE Events</option></select></label>
+    <label>Category<select name="category"><option value="other">General event</option><option value="ieee">IEEE event</option></select></label>
     <label>Team (optional)<input name="team" maxlength="120"></label>
     <label>Result (optional)<input name="result" maxlength="140"></label>
     <label>Tags (optional, comma-separated)<input name="details" maxlength="240" placeholder="Competition, 2nd place"></label>
   </div>
+  <fieldset class="event-topics"><legend>Topics (optional)</legend>${[...eventTopics].map(([value, label]) => `<label><input type="checkbox" name="topics" value="${value}"> ${label}</label>`).join("")}</fieldset>
   <label>Short summary<textarea name="description" required maxlength="800" rows="3"></textarea></label>
   <label>Photos (optional)<input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple aria-describedby="event-photo-hint"></label>
   <small id="event-photo-hint" class="hint">Up to ${maxPhotos} photos at 5 MB each. The first photo is the mobile cover.</small>
@@ -79,7 +82,8 @@ function updatePreview(){
   const date=fields.get('date');
   const dateLabel=date?new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(date)):'';
   document.querySelector('#event-preview-title').textContent=fields.get('title')||'Untitled event';
-  document.querySelector('#event-preview-meta').textContent=[dateLabel,fields.get('category')==='ieee'?'IEEE Events':'Other Events',fields.get('team')].filter(Boolean).join(' · ');
+  const topics=Array.from(eventForm.querySelectorAll('input[name="topics"]:checked'),input=>input.parentElement.textContent.trim());
+  document.querySelector('#event-preview-meta').textContent=[dateLabel,fields.get('category')==='ieee'?'IEEE event':'',...topics,fields.get('team')].filter(Boolean).join(' · ');
   document.querySelector('#event-preview-result').textContent=fields.get('result');
   document.querySelector('#event-preview-summary').textContent=fields.get('description');
   document.querySelector('#event-preview-tags').textContent=fields.get('details');
@@ -166,6 +170,7 @@ function validateContent(dataset, value) {
       if (!timelineIcons.has(item.icon)) throw new Error(`${label}.icon is not supported.`);
       if (!Array.isArray(item.details) || item.details.some((detail) => typeof detail !== "string")) throw new Error(`${label}.details must be an array of strings.`);
       if (item.category !== undefined && !eventCategories.has(item.category)) throw new Error(`${label}.category must be ieee or other.`);
+      if (item.topics !== undefined && (!Array.isArray(item.topics) || item.topics.some((topic) => !eventTopics.has(topic)) || new Set(item.topics).size !== item.topics.length)) throw new Error(`${label}.topics must contain unique Security or AI topics.`);
       if (item.date !== undefined && (!isEventDate(item.date) || item.date.slice(0, 4) !== item.year)) throw new Error(`${label}.date must be a valid date in ${item.year}.`);
       if (item.result !== undefined && typeof item.result !== "string") throw new Error(`${label}.result must be text.`);
     } else if (dataset === "education") {
@@ -238,8 +243,10 @@ async function readEventForm(request) {
   const description = field("description", 800);
   if (!title || !description) throw new Error("Enter the event title and a short summary.");
   if (!isEventDate(date)) throw new Error("Enter a valid event date.");
-  if (!eventCategories.has(category)) throw new Error("Choose IEEE Events or Other Events.");
+  if (!eventCategories.has(category)) throw new Error("Choose an event category.");
 
+  const topics = [...new Set(form.getAll("topics"))];
+  if (topics.some((topic) => !eventTopics.has(topic))) throw new Error("Choose Security or AI for event topics.");
   const details = field("details", 240).split(",").map((tag) => tag.trim()).filter(Boolean);
   const team = field("team", 120);
   const result = field("result", 140);
@@ -247,7 +254,7 @@ async function readEventForm(request) {
   const event = {
     year: date.slice(0, 4), date, title, category, team, type: "event",
     icon: category === "ieee" ? "Trophy" : "Calendar",
-    description, ...(result && { result }), details, eventKey: `${slug || "event"}-${date}`,
+    description, ...(result && { result }), details, ...(topics.length && { topics }), eventKey: `${slug || "event"}-${date}`,
   };
 
   const uploads = form.getAll("photos").filter((photo) => typeof photo === "string" || photo.name);

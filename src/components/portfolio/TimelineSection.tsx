@@ -8,6 +8,8 @@ import {
    Flag,
    ChevronLeft,
    ChevronRight,
+   Shield,
+   Brain,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
@@ -20,10 +22,12 @@ import { timelineEvents as contentTimelineEvents } from "@/lib/content";
 import TimelinePhotoViewer from "./TimelinePhotoViewer";
 
 const timelineIcons = { Calendar, Briefcase, GraduationCap, Trophy, Users, Palette, Flag };
+const topicLabels = { security: "Security", ai: "AI" };
 const timelineTabs = [
    { id: "all", label: "All Events", icon: Calendar },
+   { id: "security", label: topicLabels.security, icon: Shield },
+   { id: "ai", label: topicLabels.ai, icon: Brain },
    { id: "ieee", label: "IEEE Events", icon: Trophy },
-   { id: "other", label: "Other Events", icon: Flag },
 ] as const;
 const eventDateFormat = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" });
 
@@ -69,7 +73,9 @@ const TimelineSection = () => {
       icon: timelineIcons[event.icon as keyof typeof timelineIcons] ?? Calendar,
       category: event.category ?? (/ieee/i.test(event.title) || event.details.some((detail) => /ieee/i.test(detail)) ? "ieee" : "other"),
    }));
-   const visibleTimelineEvents = timelineEvents.filter((event) => activeTab === "all" || event.category === activeTab);
+   const visibleTimelineEvents = timelineEvents.filter((event) =>
+      activeTab === "all" || event.category === activeTab || event.topics?.some((topic) => topic === activeTab)
+   );
 
    return (
       <section
@@ -88,13 +94,13 @@ const TimelineSection = () => {
                   <div className="h-px w-20 bg-gradient-to-l from-transparent via-elden-gold/70 to-elden-gold/40" />
                </div>
                <p className="section-intro">
-                  Recent achievements and competitions
+                  Competitions, conferences, and workshops
                </p>
             </div>
 
             <div className="flex justify-center mb-12">
                <Tabs.List
-                  className="grid grid-cols-3 gap-1 rounded-xl border-2 border-elden-gold/30 bg-elden-dark-light/60 p-2 shadow-lg shadow-elden-gold/10 sm:inline-flex sm:gap-2"
+                  className="grid grid-cols-2 gap-1 rounded-xl border-2 border-elden-gold/30 bg-elden-dark-light/60 p-2 shadow-lg shadow-elden-gold/10 sm:inline-flex sm:gap-2"
                   aria-label="Filter events timeline"
                >
                   {timelineTabs.map((tab) => {
@@ -131,6 +137,7 @@ const TimelineSection = () => {
                   )}
                   {visibleTimelineEvents.map((event) => {
                      const Icon = event.icon;
+                     const isSecurityEvent = event.topics?.includes("security");
                      // Dynamically filter images for this event
                      const eventImages = filterImagesByEvent(
                         galleryImages,
@@ -138,9 +145,9 @@ const TimelineSection = () => {
                      );
                      const activeImageIndex =
                         (activeImageIndexes[event.eventKey] ?? 0) % Math.max(eventImages.length, 1);
-                     const visibleImages = eventImages.length > 0
-                        ? [0, 1].map((offset) => eventImages[(activeImageIndex + offset) % eventImages.length])
-                        : [];
+                     const visibleImages = eventImages.slice(0, 2).map((_, offset) =>
+                        eventImages[(activeImageIndex + offset) % eventImages.length]
+                     );
                      return (
                         <div
                            key={event.eventKey}
@@ -159,15 +166,15 @@ const TimelineSection = () => {
                            {/* Photo scroll */}
                            {eventImages.length > 0 && (
                               <div className="timeline-entry-photos relative hidden md:col-start-3 md:row-start-1 md:block">
-                                 <div className="grid grid-cols-2 gap-2">
+                                 <div className={`grid gap-2 ${visibleImages.length === 2 ? "grid-cols-2" : "max-w-sm"}`}>
                                  {visibleImages.map((image, imageIndex) => (
                                     <figure key={`${event.eventKey}-${imageIndex}`} className="border border-elden-gold/40 bg-elden-dark p-1 shadow-[0_0_16px_rgba(218,165,32,0.16)]">
                                        <img
                                           src={image.src}
-                                          alt={`${event.title} - Photo ${imageIndex + 1}`}
+                                          alt={image.isLogo ? `${event.title} logo` : `${event.title} - Photo ${imageIndex + 1}`}
                                           loading="lazy"
                                           decoding="async"
-                                          className="aspect-[4/3] w-full object-cover"
+                                          className={`aspect-[4/3] w-full ${image.isLogo ? "object-contain p-3" : "object-cover"}`}
                                        />
                                     </figure>
                                  ))}
@@ -225,7 +232,16 @@ const TimelineSection = () => {
                                           <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-gold" />
                                        </div>
                                        <div className="flex-1 min-w-0">
-                                          <p className="mb-1 font-garamond text-xs uppercase tracking-[0.2em] text-elden-gold/70">{event.category === "ieee" ? "IEEE event" : "Event"}</p>
+                                          {(event.category === "ieee" || isSecurityEvent) && (
+                                             <div className="mb-1 flex flex-wrap items-center gap-2 font-garamond text-xs uppercase tracking-[0.2em] text-elden-gold/70">
+                                                {event.category === "ieee" && <span>IEEE event</span>}
+                                                {isSecurityEvent && (
+                                                   <span className="rounded border border-gold/40 bg-elden-gold/15 px-2 py-0.5 font-semibold text-gold-light">
+                                                      {topicLabels.security}
+                                                   </span>
+                                                )}
+                                             </div>
+                                          )}
                                           <h3 className="font-cinzel text-xl sm:text-2xl md:text-3xl font-bold text-gold mb-1 group-hover:text-gold-light transition-colors">
                                              {event.title}
                                           </h3>

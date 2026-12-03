@@ -1011,7 +1011,7 @@ All colors MUST be HSL.
       #hero { --section-entrance: hero-title-glow; }
       #about { --section-entrance: about-title-unfold; }
       #internships { --section-entrance: experience-title-arrive; }
-      #projects { --section-entrance: projects-title-wipe; }
+      #projects h2 { --section-entrance: projects-title-wipe; }
       #skills { --section-entrance: skills-title-focus; }
       #certificates { --section-entrance: certificates-title-stamp; }
       #timeline { --section-entrance: timeline-entry-fade; }

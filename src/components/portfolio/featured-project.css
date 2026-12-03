@@ -208,7 +208,7 @@
    min-width: 0;
    flex-direction: column;
    align-items: flex-start;
-   justify-content: center;
+   justify-content: safe center;
    padding: clamp(1.25rem, 3vw, 2.5rem);
    background: linear-gradient(155deg, #1b1820, #151519 65%, #171d20);
 }
@@ -238,8 +238,9 @@
 .project-feature-details h3 {
    margin-block: 0.35rem 0.7rem;
    color: #f5dfa9;
-   font: 700 clamp(1.55rem, 14cqi, 3.15rem) / 1.05 Cinzel, Georgia, serif;
+   font: 700 clamp(1.55rem, 11cqi, 2.75rem) / 1.1 Cinzel, Georgia, serif;
    overflow-wrap: anywhere;
+   text-wrap: balance;
 }
 
 .project-feature-description {
@@ -379,7 +380,7 @@
 
 @media (min-width: 1024px) {
    .project-feature {
-      grid-template-columns: minmax(0, 2.15fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2.15fr) minmax(19rem, 1fr);
    }
 
    .project-feature-stage {

@@ -123,7 +123,9 @@ const Index = () => {
          const next = [...prev, questId];
          try {
             localStorage.setItem("elden_completed_quests", JSON.stringify(next));
-         } catch {}
+         } catch {
+            // Keep the quest completion in memory if local storage is unavailable.
+         }
          setQuestNotification(quest);
          return next;
       });
@@ -559,7 +561,7 @@ const Index = () => {
                   </a>
                   <span>•</span>
                   <a
-                     href="mailto:rayen.drira@outlook.com"
+                     href="#dispatch"
                      className="hover:text-gold transition-colors cursor-pointer"
                   >
                      Email

@@ -1,5 +1,6 @@
 import { Download, Mail, Github, Linkedin, Phone, MapPin, Send } from "lucide-react";
-import { cvDownload } from "@/lib/content";
+import { Link } from "react-router-dom";
+import { contactEmail, cvDownload } from "@/lib/content";
 
 interface ContactSectionProps {
    onCvDownload?: () => void;
@@ -80,8 +81,8 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
                   data-section-reveal className="flex h-full flex-col space-y-4"
                >
                   {/* Email */}
-                  <a
-                     href="mailto:rayen.drira@outlook.com"
+                  <Link
+                     to="/#dispatch"
                      className="block bg-card border border-elden-mist p-6 rounded-lg shadow-gold hover:shadow-gold-intense transition-all duration-300 group"
                   >
                      <div className="flex items-center gap-4">
@@ -93,12 +94,12 @@ const ContactSection = ({ onCvDownload = () => undefined }: ContactSectionProps)
                               Electronic Scroll
                            </p>
                            <p className="font-garamond text-sm text-muted-foreground">
-                              rayen.drira@outlook.com
+                              {contactEmail}
                            </p>
                         </div>
                         <Send className="w-5 h-5 text-gold opacity-0 group-hover:opacity-100 transition-opacity" />
                      </div>
-                  </a>
+                  </Link>
 
                   {/* Phone */}
                   <a

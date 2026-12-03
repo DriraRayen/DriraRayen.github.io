@@ -7,6 +7,7 @@ export interface GalleryImage {
    description: string;
    category: string;
    event: string;
+   isLogo?: boolean;
 }
 
 const galleryPreviews = import.meta.glob<string>("/src/assets/previews/**/*.webp", {
@@ -123,11 +124,12 @@ export async function loadGalleryImages(): Promise<GalleryImage[]> {
          };
 
       images.push({
-         src: module.default,
+         src: getGalleryPreview(path, module.default),
          title: config.title,
          description: config.description,
          category: config.category,
          event: combinedEventName,
+         isLogo: /-logo\.[^.]+$/i.test(fileName),
       });
    }
 

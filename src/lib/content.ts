@@ -5,6 +5,7 @@ import timeline from "@/content/timeline.json";
 import education from "@/content/education.json";
 
 export const cvDownload = { href: "/Cv_Rayen_Drira.pdf", download: "Rayen-Drira-CV.pdf" };
+export const contactEmail = "rayen.drira@outlook.com";
 
 export type SkillCategory = (typeof skills)[number];
 export type Certificate = (typeof certificates)[number] & { imageUrl: string };
@@ -25,6 +26,7 @@ export type TimelineEvent = {
   date?: string;
   title: string;
   category?: "ieee" | "other";
+  topics?: ("security" | "ai")[];
   team?: string;
   type: string;
   icon: string;
